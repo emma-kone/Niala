@@ -28,13 +28,29 @@ export class NoteContentError extends Error {}
 const int = (v: unknown, min: number, max: number, fallback: number) =>
   typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : fallback;
 
+// Mêmes valeurs que l'éditeur (features/notes/formatting.ts). « left » et le style par défaut ne sont pas stockés.
+const TEXT_ALIGNS = ["center", "right", "justify"];
+const BULLET_STYLES = ["disc", "circle", "square", "dash", "arrow", "check"];
+const ORDERED_STYLES = ["decimal", "outline", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"];
+
+const oneOf = (v: unknown, allowed: string[]) => (typeof v === "string" && allowed.includes(v) ? v : null);
+
 function cleanAttrs(type: string, attrs: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
   const a = attrs ?? {};
+  const textAlign = oneOf(a.textAlign, TEXT_ALIGNS);
   switch (type) {
+    case "paragraph":
+      return textAlign ? { textAlign } : undefined;
     case "heading":
-      return { level: int(a.level, 1, 4, 2) };
-    case "orderedList":
-      return { start: int(a.start, 1, 100_000, 1) };
+      return { level: int(a.level, 1, 4, 2), ...(textAlign && { textAlign }) };
+    case "bulletList": {
+      const listStyle = oneOf(a.listStyle, BULLET_STYLES);
+      return listStyle ? { listStyle } : undefined;
+    }
+    case "orderedList": {
+      const listStyle = oneOf(a.listStyle, ORDERED_STYLES);
+      return { start: int(a.start, 1, 100_000, 1), ...(listStyle && { listStyle }) };
+    }
     case "codeBlock":
       return { language: typeof a.language === "string" && /^[\w#+.-]{1,20}$/.test(a.language) ? a.language : null };
     case "tableHeader":

@@ -357,12 +357,30 @@ samp,
 /* ── Éditeur de notes (Tiptap) ── */
 .sf-prose { line-height: 1.65; font-size: 0.925rem; }
 .sf-prose > * + * { margin-top: 0.6rem; }
+/* Le texte occupe toute la largeur disponible : pas d'équilibrage des lignes (règle globale sur les titres et paragraphes). */
+.sf-prose :is(h1, h2, h3, h4, p) { text-wrap: wrap; overflow-wrap: anywhere; }
 .sf-prose h1 { font-size: 1.5rem; font-weight: 700; margin-top: 1.2rem; }
 .sf-prose h2 { font-size: 1.25rem; font-weight: 650; margin-top: 1rem; }
 .sf-prose h3 { font-size: 1.1rem; font-weight: 600; margin-top: 0.9rem; }
 .sf-prose ul { list-style: disc; padding-left: 1.4rem; }
 .sf-prose ol { list-style: decimal; padding-left: 1.4rem; }
 .sf-prose li > p { margin: 0; }
+/* Styles de puces et de numérotation au choix. */
+.sf-prose ul[data-list-style="disc"] { list-style-type: disc; }
+.sf-prose ul[data-list-style="circle"] { list-style-type: circle; }
+.sf-prose ul[data-list-style="square"] { list-style-type: square; }
+.sf-prose ul[data-list-style="dash"] { list-style-type: "–  "; }
+.sf-prose ul[data-list-style="arrow"] { list-style-type: "➤  "; }
+.sf-prose ul[data-list-style="check"] { list-style-type: "✓  "; }
+.sf-prose ol[data-list-style="lower-alpha"] { list-style-type: lower-alpha; }
+.sf-prose ol[data-list-style="upper-alpha"] { list-style-type: upper-alpha; }
+.sf-prose ol[data-list-style="lower-roman"] { list-style-type: lower-roman; }
+.sf-prose ol[data-list-style="upper-roman"] { list-style-type: upper-roman; }
+/* Hiérarchique : 1. puis 1.1, 1.1.1 dans les sous-listes numérotées. */
+.sf-prose ol[data-list-style="outline"], .sf-prose ol[data-list-style="outline"] ol:not([data-list-style]) { list-style: none; counter-reset: sf-item; }
+.sf-prose ol[data-list-style="outline"] { padding-left: 0.2rem; }
+.sf-prose ol[data-list-style="outline"] > li, .sf-prose ol[data-list-style="outline"] ol:not([data-list-style]) > li { counter-increment: sf-item; position: relative; padding-left: 2.6rem; }
+.sf-prose ol[data-list-style="outline"] > li::before, .sf-prose ol[data-list-style="outline"] ol:not([data-list-style]) > li::before { content: counters(sf-item, ".") "."; position: absolute; left: 0; font-variant-numeric: tabular-nums; }
 .sf-prose blockquote { border-left: 3px solid var(--border); padding-left: 0.9rem; color: var(--muted-foreground); }
 .sf-prose code { background: var(--muted); border-radius: 4px; padding: 0.1rem 0.3rem; font-size: 0.85em; }
 .sf-prose pre { background: var(--muted); border-radius: 8px; padding: 0.75rem 1rem; overflow-x: auto; }
@@ -371,6 +389,7 @@ samp,
 .sf-prose table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 0.8rem 0; }
 .sf-prose th, .sf-prose td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; vertical-align: top; min-width: 3rem; }
 .sf-prose th { background: var(--muted); font-weight: 600; text-align: left; }
+.sf-prose :is(th, td) > * + * { margin-top: 0.3rem; }
 .sf-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--muted-foreground); float: left; height: 0; pointer-events: none; }
 .sf-prose .selectedCell { background: color-mix(in srgb, var(--primary) 12%, transparent); }
 
@@ -646,4 +665,15 @@ svg[data-play] .niala-streak-glow { animation: niala-streak-glow-in 1.15s ease-o
 }
 @media (prefers-reduced-motion: reduce) {
   .niala-clay-bubble { animation: none; }
+}
+
+/* ── Export PDF d'une note (cadre d'impression, toujours sur fond blanc) ── */
+body.niala-print { background: #fff; color: #17121f; --muted: #f1eef5; --muted-foreground: #55505f; --border: #c9c3d3; --primary: #5b3a8e; padding: 0; margin: 0; }
+.niala-print-title { font-size: 1.7rem; font-weight: 700; margin-bottom: 1rem; }
+@media print {
+  @page { margin: 16mm; }
+  body.niala-print { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .niala-print :is(h1, h2, h3) { break-after: avoid; }
+  .niala-print :is(tr, li, blockquote) { break-inside: avoid; }
+  .niala-print pre { white-space: pre-wrap; }
 }

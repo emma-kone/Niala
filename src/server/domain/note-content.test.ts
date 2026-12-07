@@ -70,3 +70,36 @@ describe("contenu des notes", () => {
     expect(deriveKind("SUMMARY", [{ anchor: { quote: "x" } }])).toBe("SUMMARY");
   });
 });
+
+describe("mise en forme des notes", () => {
+  const text = [{ type: "text", text: "a" }];
+  const item = { type: "listItem", content: [{ type: "paragraph", content: text }] };
+
+  it("conserve l'alignement et le style de liste, y compris dans un tableau", () => {
+    const doc = parseNoteContent({
+      type: "doc",
+      content: [
+        { type: "heading", attrs: { level: 2, textAlign: "center" }, content: text },
+        { type: "table", content: [{ type: "tableRow", content: [{ type: "tableCell", content: [{ type: "paragraph", attrs: { textAlign: "right" }, content: text }] }] }] },
+        { type: "bulletList", attrs: { listStyle: "square" }, content: [item] },
+        { type: "orderedList", attrs: { start: 1, listStyle: "upper-roman" }, content: [item] },
+      ],
+    });
+    expect(doc.content[0].attrs).toEqual({ level: 2, textAlign: "center" });
+    expect(doc.content[1].content?.[0].content?.[0].content?.[0].attrs).toEqual({ textAlign: "right" });
+    expect(doc.content[2].attrs).toEqual({ listStyle: "square" });
+    expect(doc.content[3].attrs).toEqual({ start: 1, listStyle: "upper-roman" });
+  });
+
+  it("écarte les valeurs inconnues", () => {
+    const doc = parseNoteContent({
+      type: "doc",
+      content: [
+        { type: "paragraph", attrs: { textAlign: "expression(alert(1))" }, content: text },
+        { type: "bulletList", attrs: { listStyle: "decimal" }, content: [item] },
+      ],
+    });
+    expect(doc.content[0].attrs).toBeUndefined();
+    expect(doc.content[1].attrs).toBeUndefined();
+  });
+});

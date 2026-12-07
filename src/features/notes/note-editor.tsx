@@ -7,9 +7,16 @@ import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import {
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
   Bold,
+  Check,
+  ChevronDown,
   Code,
   Code2,
+  FileDown,
   FileText,
   Heading1,
   Heading2,
@@ -34,7 +41,10 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { NOTE_KIND_LABEL, type NoteDetail } from "./types";
+import { BULLET_STYLES, NoteFormatting, ORDERED_STYLES, currentList, setListStyle, setTextAlign, type ListType, type TextAlign } from "./formatting";
+import { printNoteAsPdf } from "./export-pdf";
 import { confirmAction } from "@/components/notifications";
 
 type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
@@ -45,6 +55,8 @@ interface Props {
   subjectId: string;
   /** Mode compact (panneau du lecteur) : pas de titre de page, contrôles resserrés. */
   compact?: boolean;
+  /** Contrôle placé avant le titre, sur la même ligne (ex. retour à la liste). */
+  leading?: React.ReactNode;
   /** Si fourni, un clic sur le lien d'un document est délégué (ex. aller à la page dans le lecteur). */
   onOpenLink?: (link: NoteDetail["links"][number]) => void;
   onSaved?: () => void;
@@ -57,7 +69,7 @@ export function NoteEditor(props: Props) {
   return <EditorInner key={props.noteId} {...props} />;
 }
 
-function EditorInner({ noteId, subjectId, compact, onOpenLink, onSaved, onChanged, onDeleted }: Props) {
+function EditorInner({ noteId, subjectId, compact, leading, onOpenLink, onSaved, onChanged, onDeleted }: Props) {
   const [note, setNote] = useState<NoteDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -130,6 +142,7 @@ function EditorInner({ noteId, subjectId, compact, onOpenLink, onSaved, onChange
       TableRow,
       TableHeader,
       TableCell,
+      NoteFormatting,
       Placeholder.configure({ placeholder: "Écrivez votre note…" }),
     ],
     editorProps: {
@@ -234,24 +247,10 @@ function EditorInner({ noteId, subjectId, compact, onOpenLink, onSaved, onChange
 
   const linkable = docs.filter((d) => !note.links.some((l) => l.documentId === d.id));
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-2 border-b px-3 py-2">
-        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{NOTE_KIND_LABEL[note.kind]}</span>
-        <SaveBadge state={save} error={saveError} onRetry={() => { stateRef.current = "dirty"; setSave("dirty"); void flush(); }} />
-        <Button variant="ghost" size="icon" className="ml-auto h-8 w-8 text-destructive" onClick={() => void remove()} aria-label="Supprimer la note">
-          <Trash2 className="h-4 w-4" aria-hidden />
-        </Button>
-      </div>
-
-      {save === "conflict" && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 border-b bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-          Cette note a été modifiée ailleurs.
-          <Button size="sm" variant="outline" className="bg-background" onClick={() => void reload()}>Recharger la version enregistrée</Button>
-          <Button size="sm" variant="outline" className="bg-background" onClick={() => void keepMine()}>Conserver ma version</Button>
-        </div>
-      )}
-
-      <div className={cn("space-y-2 px-3 pt-3", compact && "pt-2")}>
+    <div className="@container flex h-full min-h-0 flex-col">
+      {/* Une seule ligne : retour, titre, état d'enregistrement et actions. */}
+      <div className="flex items-center gap-1 px-2 pt-2">
+        {leading}
         <Input
           value={title}
           onChange={(e) => {
@@ -263,10 +262,36 @@ function EditorInner({ noteId, subjectId, compact, onOpenLink, onSaved, onChange
           placeholder="Titre de la note"
           aria-label="Titre de la note"
           maxLength={200}
-          className={cn("border-0 px-1 font-semibold shadow-none focus-visible:ring-0", compact ? "h-8 text-sm" : "h-10 text-lg")}
+          className={cn("min-w-0 flex-1 border-0 bg-transparent px-2 font-semibold shadow-none focus-visible:ring-0 dark:bg-transparent", compact ? "h-9 text-base" : "h-10 text-lg")}
         />
+        <SaveBadge state={save} error={saveError} onRetry={() => { stateRef.current = "dirty"; setSave("dirty"); void flush(); }} />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0"
+          onClick={() => editor && printNoteAsPdf(titleRef.current, editor.getHTML())}
+          aria-label="Télécharger la note en PDF"
+          title="Télécharger en PDF (choisir « Enregistrer au format PDF »)"
+        >
+          <FileDown className="h-4 w-4" aria-hidden />
+        </Button>
+        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-destructive" onClick={() => void remove()} aria-label="Supprimer la note" title="Supprimer la note">
+          <Trash2 className="h-4 w-4" aria-hidden />
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 px-4 py-1.5">
+        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{NOTE_KIND_LABEL[note.kind]}</span>
         <LinkedDocs subjectId={subjectId} note={note} linkable={linkable} onAdd={addLink} onRemove={removeLink} onOpen={onOpenLink} />
       </div>
+
+      {save === "conflict" && (
+        <div role="alert" className="mx-2 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          Cette note a été modifiée ailleurs.
+          <Button size="sm" variant="outline" className="bg-background" onClick={() => void reload()}>Recharger la version enregistrée</Button>
+          <Button size="sm" variant="outline" className="bg-background" onClick={() => void keepMine()}>Conserver ma version</Button>
+        </div>
+      )}
 
       <Toolbar editor={editor} />
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -279,9 +304,10 @@ function EditorInner({ noteId, subjectId, compact, onOpenLink, onSaved, onChange
 function SaveBadge({ state, error, onRetry }: { state: SaveState; error: string | null; onRetry: () => void }) {
   const label = { saved: "Enregistré", dirty: "Modifications en attente…", saving: "Enregistrement…", error: "Échec de l'enregistrement", conflict: "Conflit" }[state];
   return (
-    <span role="status" aria-live="polite" className={cn("flex items-center gap-1.5 text-xs", state === "error" || state === "conflict" ? "text-destructive" : "text-muted-foreground")} title={error ?? undefined}>
+    <span role="status" aria-live="polite" className={cn("flex shrink-0 items-center gap-1.5 text-xs", state === "error" || state === "conflict" ? "text-destructive" : "text-muted-foreground")} title={error ?? undefined}>
       {state === "saving" && <Loader2 className="h-3 w-3 animate-spin" aria-hidden />}
-      {label}
+      {state === "saved" && <Check className="h-3.5 w-3.5" aria-hidden />}
+      <span className={cn((state === "saved" || state === "saving" || state === "dirty") && "sr-only @md:not-sr-only")}>{label}</span>
       {state === "error" && (
         <button type="button" onClick={onRetry} className="underline">
           Réessayer
@@ -308,12 +334,12 @@ function LinkedDocs({
 }) {
   const [value, setValue] = useState("");
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="contents">
       {note.links.map((l) => {
         const href = `${routes.subject(subjectId)}/documents/${l.documentId}${l.page ? `?page=${l.page}` : ""}`;
         const label = `${l.documentName}${l.page ? ` · p. ${l.page}` : ""}`;
         return (
-          <span key={l.id} className="inline-flex max-w-full items-center gap-1 rounded-full border bg-card py-0.5 pl-2 pr-1 text-xs">
+          <span key={l.id} className="inline-flex max-w-full items-center gap-1 rounded-full bg-muted/60 py-0.5 pl-2 pr-1 text-xs">
             <FileText className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
             {onOpen ? (
               <button type="button" onClick={() => onOpen(l)} className="truncate hover:underline">{label}</button>
@@ -334,7 +360,7 @@ function LinkedDocs({
             void onAdd(v);
           }}
         >
-          <SelectTrigger className="h-7 w-auto gap-1 rounded-full px-2.5 text-xs" aria-label="Lier à un document">
+          <SelectTrigger className="h-7 w-auto gap-1 rounded-full border-0 px-2.5 text-xs shadow-none" aria-label="Lier à un document">
             <SelectValue placeholder="+ Lier à un document" />
           </SelectTrigger>
           <SelectContent>
@@ -358,11 +384,13 @@ function Toolbar({ editor }: { editor: Editor | null }) {
             h1: e.isActive("heading", { level: 1 }), h2: e.isActive("heading", { level: 2 }), h3: e.isActive("heading", { level: 3 }),
             bullet: e.isActive("bulletList"), ordered: e.isActive("orderedList"), quote: e.isActive("blockquote"), codeBlock: e.isActive("codeBlock"),
             link: e.isActive("link"), table: e.isActive("table"),
+            align: (["center", "right", "justify"] as const).find((a) => e.isActive({ textAlign: a })) ?? "left",
+            list: currentList(e),
             canUndo: e.can().undo(), canRedo: e.can().redo(),
           }
         : null,
   });
-  if (!editor || !s) return <div className="h-10 border-y" aria-hidden />;
+  if (!editor || !s) return <div className="mx-2 h-10 rounded-xl bg-muted/40" aria-hidden />;
   const B = ({ on, label, active, disabled, children }: { on: () => void; label: string; active?: boolean; disabled?: boolean; children: React.ReactNode }) => (
     <Button type="button" variant={active ? "secondary" : "ghost"} size="icon" className="h-8 w-8" onMouseDown={(e) => e.preventDefault()} onClick={on} aria-label={label} title={label} aria-pressed={active} disabled={disabled}>
       {children}
@@ -377,23 +405,29 @@ function Toolbar({ editor }: { editor: Editor | null }) {
     chain().extendMarkRange("link").setLink({ href: url.trim() }).run();
   };
   return (
-    <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap items-center gap-0.5 border-y bg-muted/30 px-2 py-1">
+    <div role="toolbar" aria-label="Mise en forme" className="mx-2 mb-1 flex flex-wrap items-center gap-0.5 rounded-xl bg-muted/40 px-1.5 py-1">
       <B on={() => chain().undo().run()} label="Annuler" disabled={!s.canUndo}><Undo2 className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().redo().run()} label="Rétablir" disabled={!s.canRedo}><Redo2 className="h-4 w-4" aria-hidden /></B>
-      <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+      <span className="w-2" aria-hidden />
       <B on={() => chain().toggleHeading({ level: 1 }).run()} label="Titre 1" active={s.h1}><Heading1 className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().toggleHeading({ level: 2 }).run()} label="Titre 2" active={s.h2}><Heading2 className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().toggleHeading({ level: 3 }).run()} label="Titre 3" active={s.h3}><Heading3 className="h-4 w-4" aria-hidden /></B>
-      <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+      <span className="w-2" aria-hidden />
       <B on={() => chain().toggleBold().run()} label="Gras" active={s.bold}><Bold className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().toggleItalic().run()} label="Italique" active={s.italic}><Italic className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().toggleUnderline().run()} label="Souligné" active={s.underline}><UnderlineIcon className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().toggleStrike().run()} label="Barré" active={s.strike}><Strikethrough className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().toggleCode().run()} label="Code en ligne" active={s.code}><Code className="h-4 w-4" aria-hidden /></B>
       <B on={setLink} label="Lien" active={s.link}><Link2 className="h-4 w-4" aria-hidden /></B>
-      <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+      <span className="w-2" aria-hidden />
+      {ALIGNMENTS.map(({ value, label, icon: Icon }) => (
+        <B key={value} on={() => setTextAlign(editor, value)} label={label} active={s.align === value}><Icon className="h-4 w-4" aria-hidden /></B>
+      ))}
+      <span className="w-2" aria-hidden />
       <B on={() => chain().toggleBulletList().run()} label="Liste à puces" active={s.bullet}><List className="h-4 w-4" aria-hidden /></B>
+      <ListStyleMenu editor={editor} type="bulletList" label="Styles de puces" options={BULLET_STYLES} current={s.list?.type === "bulletList" ? s.list.style : null} />
       <B on={() => chain().toggleOrderedList().run()} label="Liste numérotée" active={s.ordered}><ListOrdered className="h-4 w-4" aria-hidden /></B>
+      <ListStyleMenu editor={editor} type="orderedList" label="Styles de numérotation" options={ORDERED_STYLES} current={s.list?.type === "orderedList" ? s.list.style : null} />
       <B on={() => chain().toggleBlockquote().run()} label="Citation" active={s.quote}><Quote className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().toggleCodeBlock().run()} label="Bloc de code" active={s.codeBlock}><Code2 className="h-4 w-4" aria-hidden /></B>
       <B on={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} label="Insérer un tableau" active={s.table}><Table2 className="h-4 w-4" aria-hidden /></B>
@@ -407,5 +441,33 @@ function Toolbar({ editor }: { editor: Editor | null }) {
         </>
       )}
     </div>
+  );
+}
+
+const ALIGNMENTS: { value: TextAlign; label: string; icon: typeof AlignLeft }[] = [
+  { value: "left", label: "Aligner à gauche", icon: AlignLeft },
+  { value: "center", label: "Centrer", icon: AlignCenter },
+  { value: "right", label: "Aligner à droite", icon: AlignRight },
+  { value: "justify", label: "Justifier", icon: AlignJustify },
+];
+
+function ListStyleMenu({ editor, type, label, options, current }: { editor: Editor; type: ListType; label: string; options: readonly { value: string; label: string; sample: string }[]; current: string | null }) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-4" aria-label={label} title={label}>
+          <ChevronDown className="h-3 w-3" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      {/* Le curseur reste dans la note après le choix. */}
+      <DropdownMenuContent align="start" onCloseAutoFocus={(e) => e.preventDefault()}>
+        {options.map((o) => (
+          <DropdownMenuItem key={o.value} onSelect={() => setListStyle(editor, type, o.value)} className={cn("gap-3", current === o.value && "bg-accent")}>
+            <span className="w-16 shrink-0 text-muted-foreground" aria-hidden>{o.sample}</span>
+            {o.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

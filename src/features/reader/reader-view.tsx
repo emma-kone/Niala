@@ -385,9 +385,9 @@ export default function ReaderView({ subjectId, docId }: { subjectId: string; do
 
   const panelBody = (
     <div className="flex h-full min-h-0 flex-col pb-[var(--toolbar-clearance,0px)]">
-      <h2 className="flex items-center gap-2 border-b px-4 py-2.5 text-sm font-semibold">
+      {/* Les notes se passent de bandeau : le titre reste lu par les lecteurs d'écran. */}
+      <h2 className={tab === "notes" ? "sr-only" : "border-b px-4 py-2.5 text-sm font-semibold"}>
         {PANELS.find((p) => p.id === tab)?.title}
-        {tab === "notes" && notes && notes.length > 0 && <span className="rounded-full bg-muted px-1.5 text-[11px]">{notes.length}</span>}
       </h2>
       <div className={cn("min-h-0 flex-1", tab === "chat" ? "overflow-hidden" : "overflow-y-auto")}>
         {tab === "notes" ? (

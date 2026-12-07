@@ -44,14 +44,16 @@ export function NotesPanel({ subjectId, docId, notes, error, currentPage, active
   if (activeId) {
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <Button variant="ghost" size="sm" className="m-2 w-fit gap-1" onClick={() => onActivate(null)}>
-          <ArrowLeft className="h-4 w-4" aria-hidden /> Notes du document
-        </Button>
         <div className="min-h-0 flex-1">
           <NoteEditor
             noteId={activeId}
             subjectId={subjectId}
             compact
+            leading={
+              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => onActivate(null)} aria-label="Notes du document" title="Notes du document">
+                <ArrowLeft className="h-4 w-4" aria-hidden />
+              </Button>
+            }
             onSaved={onReload}
             onChanged={onReload}
             onOpenLink={(l) => l.documentId === docId && l.page && onGoToPage(l.page)}
@@ -70,7 +72,7 @@ export function NotesPanel({ subjectId, docId, notes, error, currentPage, active
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b p-3">
+      <div className="p-3 pb-0">
         <Button className="w-full gap-2" onClick={() => void createHere()} disabled={creating}>
           {creating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FilePlus2 className="h-4 w-4" aria-hidden />}
           Nouvelle note (page {currentPage})
