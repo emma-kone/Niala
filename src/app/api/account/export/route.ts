@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
-import { handle, limit } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit } from "@/server/core/api-helpers";
 import { exportAccount } from "@/server/services/profile";
 
 /** Téléchargement des données personnelles au format JSON. */

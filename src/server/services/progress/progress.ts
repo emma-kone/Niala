@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { assertFound } from "@/lib/ownership";
+import { db } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { assertFound } from "@/server/core/ownership";
 import { BAND_LABEL, DIFFICULTY_EVIDENCE_WEIGHT, MIN_CONFIDENCE, answerEvidenceScore, estimateMastery, masteryBand, type Evidence } from "@/server/domain/mastery";
 import { buildRecommendations, type ConceptView, type ErrorTally } from "@/server/domain/recommend";
 import { buildSuggestions, pickHighlight, type CourseToday, type ScheduleStatus } from "@/server/domain/dashboard";

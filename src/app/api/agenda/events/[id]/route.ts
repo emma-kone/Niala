@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { deleteEvent, patchEventSchema, updateEvent } from "@/server/services/agenda/agenda";
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {

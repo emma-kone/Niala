@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { USER_SETTINGS_SELECT } from "@/server/services/session";
 
 // Seules les préférences de l'étudiant sont exposées : ni le modèle d'IA, ni la durée de conservation, ni les identifiants internes.

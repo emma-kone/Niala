@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { db, dbAll } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { db, dbAll } from "@/server/core/db";
 import { audit } from "@/server/admin/audit";
 import { ForbiddenError, type AdminUser } from "@/server/admin/session";
 import { can } from "@/server/admin/rbac";

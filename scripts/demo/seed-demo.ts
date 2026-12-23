@@ -81,8 +81,8 @@ function fakeProvider(subjectOf: () => string): AiProvider {
 }
 
 async function main() {
-  const { dbAll: db } = await import("@/lib/db");
-  const { hashPassword } = await import("@/lib/auth");
+  const { dbAll: db } = await import("@/server/core/db");
+  const { hashPassword } = await import("@/server/core/auth");
   const prov = await import("@/server/ai/provider");
   const { createEvent } = await import("@/server/services/agenda/agenda");
   const { createTask } = await import("@/server/services/agenda/tasks");

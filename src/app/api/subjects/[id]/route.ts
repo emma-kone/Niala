@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson, ApiHttpError } from "@/lib/api-helpers";
-import { normalizeSubjectName } from "@/lib/subjects";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson, ApiHttpError } from "@/server/core/api-helpers";
+import { normalizeSubjectName } from "@/server/core/subjects";
 import { SUBJECT_ICON_IDS, suggestSubjectIcon } from "@/server/domain/subject-icon";
 import { getStorage, withPreviewKeys } from "@/server/storage";
 

@@ -1,6 +1,6 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
-import { streamJson } from "@/lib/ndjson";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
+import { streamJson } from "@/server/core/ndjson";
 import { askDiagramAssistant, diagramAssistantSchema } from "@/server/services/labs/diagrams";
 
 export const maxDuration = 120;

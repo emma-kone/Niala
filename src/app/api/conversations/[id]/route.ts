@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { deleteConversation, getConversation, renameConversation } from "@/server/services/chat/chat";
 
 type Ctx = { params: Promise<{ id: string }> };

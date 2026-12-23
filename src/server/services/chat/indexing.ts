@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 import { getProvider } from "@/server/ai/provider";
 
 // ─────────────────────────────────────────────────────────────────────────────

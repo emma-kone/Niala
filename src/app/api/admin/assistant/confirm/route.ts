@@ -1,5 +1,5 @@
-import { handle, limit, readJson } from "@/lib/api-helpers";
-import { appOrigin } from "@/lib/app-origin";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
+import { appOrigin } from "@/server/core/app-origin";
 import { confirmAction } from "@/server/admin/assistant/assistant";
 import { PERMISSIONS } from "@/server/admin/rbac";
 import { requireAdmin } from "@/server/admin/session";

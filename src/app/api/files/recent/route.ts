@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { listRecentDocuments } from "@/server/services/documents";
 
 /** Derniers documents ouverts par l'étudiant. */

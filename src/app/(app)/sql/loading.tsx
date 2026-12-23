@@ -1,4 +1,4 @@
-import { LabHomeSkeleton } from "@/features/labs/lab-skeletons";
+import { LabHomeSkeleton } from "@/views/student/Labs/lab-skeletons";
 
 export default function Loading() {
   return <LabHomeSkeleton />;

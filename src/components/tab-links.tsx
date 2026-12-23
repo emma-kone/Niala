@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { routes } from "@/config/routes";
-import { cn } from "@/lib/utils";
+import { routes } from "@/constants/routes";
+import { cn } from "@/utils/cn";
 
 interface Tab {
   id: string;

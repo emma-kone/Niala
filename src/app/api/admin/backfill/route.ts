@@ -1,4 +1,4 @@
-import { handle } from "@/lib/api-helpers";
+import { handle } from "@/server/core/api-helpers";
 import { audit } from "@/server/admin/audit";
 import { requireAdmin } from "@/server/admin/session";
 import { clearStatsCache } from "@/server/admin/stats/common";

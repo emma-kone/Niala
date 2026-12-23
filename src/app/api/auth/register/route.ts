@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { setSessionCookie } from "@/lib/auth";
-import { clientIp, handle, limitDurable, readJson } from "@/lib/api-helpers";
+import { setSessionCookie } from "@/server/core/auth";
+import { clientIp, handle, limitDurable, readJson } from "@/server/core/api-helpers";
 import { registerUser, signupSchema } from "@/server/services/accounts";
 import { track } from "@/server/analytics/track";
 

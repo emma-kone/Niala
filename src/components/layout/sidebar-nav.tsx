@@ -6,9 +6,9 @@ import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import { NialaLogo, NialaMark } from "@/components/brand/niala-logo";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { NavList } from "@/components/layout/nav-list";
-import { FEATURES } from "@/config/features";
-import { cn } from "@/lib/utils";
-import { StreakBadge } from "@/features/streak/streak-badge";
+import { FEATURES } from "@/constants/features";
+import { cn } from "@/utils/cn";
+import { StreakBadge } from "@/components/streak/streak-badge";
 import type { AppUser } from "@/store/app-store";
 
 interface SidebarNavProps {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
-import { clearLinkCookie, getPendingLink, setSessionCookie } from "@/lib/auth";
-import { ApiHttpError, handle, jsonError, limitDurable, readJson } from "@/lib/api-helpers";
+import { clearLinkCookie, getPendingLink, setSessionCookie } from "@/server/core/auth";
+import { ApiHttpError, handle, jsonError, limitDurable, readJson } from "@/server/core/api-helpers";
 import { LinkError, linkGoogleAccount } from "@/server/services/accounts";
 
 const linkSchema = z.object({ password: z.string().min(1, "Mot de passe requis").max(200) });

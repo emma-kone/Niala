@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson, ApiHttpError } from "@/lib/api-helpers";
-import { normalizeSubjectName } from "@/lib/subjects";
+import { db } from "@/server/core/db";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson, ApiHttpError } from "@/server/core/api-helpers";
+import { normalizeSubjectName } from "@/server/core/subjects";
 import { SUBJECT_ICON_IDS, suggestSubjectIcon } from "@/server/domain/subject-icon";
 
 const subjectSchema = z.object({

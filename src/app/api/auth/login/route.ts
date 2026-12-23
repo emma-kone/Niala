@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { checkPasswordAsync, getCurrentUser, setSessionCookie } from "@/lib/auth";
-import { durableCount, durableHit, durableReset } from "@/lib/rate-limit";
-import { clientIp, handle, jsonError, limitDurable, readJson } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { checkPasswordAsync, getCurrentUser, setSessionCookie } from "@/server/core/auth";
+import { durableCount, durableHit, durableReset } from "@/server/core/rate-limit";
+import { clientIp, handle, jsonError, limitDurable, readJson } from "@/server/core/api-helpers";
 import { track } from "@/server/analytics/track";
 
 /** Échecs tolérés pour un même compte depuis une même adresse, puis pour un même compte toutes adresses confondues. */

@@ -19,7 +19,7 @@ vi.mock("./pdf-layout", async (original) => {
 let server: PGLiteSocketServer;
 let pg: PGlite;
 let dir: string;
-let db: typeof import("@/lib/db").db;
+let db: typeof import("@/server/core/db").db;
 let agenda: typeof import("./agenda");
 let imports: typeof import("./import");
 let tasks: typeof import("./tasks");
@@ -48,7 +48,7 @@ beforeAll(async () => {
   process.env.DIRECT_URL = process.env.DATABASE_URL;
   process.env.STORAGE_DIR = dir;
   process.env.SUPABASE_SERVICE_ROLE_KEY = "";
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   agenda = await import("./agenda");
   imports = await import("./import");
   tasks = await import("./tasks");

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { deleteFolder, renameFolder } from "@/server/services/folders";
 
 const patchSchema = z.object({ name: z.string().min(1).max(200) });

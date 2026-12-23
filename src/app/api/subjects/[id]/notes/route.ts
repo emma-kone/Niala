@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { createNote, linkInputSchema, listNotes } from "@/server/services/notes";
 
 const listSchema = z.object({

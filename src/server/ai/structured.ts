@@ -1,5 +1,5 @@
 import type { ZodType } from "zod";
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 import { parseJsonDetailed } from "./json";
 import { AiCallError, AiQuotaError, AiUnavailableError, getFallbackProviders, getProvider, isTransientAiFailure, type AiFailureKind, type AiProvider, type CompletionResult } from "./provider";
 

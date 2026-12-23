@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import mammoth from "mammoth";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { pdfLayout, type PdfLayout } from "./pdf-layout";
 
 // ─────────────────────────────────────────────────────────────────────────────

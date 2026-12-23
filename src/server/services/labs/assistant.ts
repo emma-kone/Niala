@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { db } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { db } from "@/server/core/db";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { AiCallError, AiQuotaError, getProvider, type ChatTurn } from "@/server/ai/provider";
 import { checkQuota } from "@/server/ai/structured";

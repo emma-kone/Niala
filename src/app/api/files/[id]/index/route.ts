@@ -1,6 +1,6 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit, ApiHttpError } from "@/lib/api-helpers";
-import { db } from "@/lib/db";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, ApiHttpError } from "@/server/core/api-helpers";
+import { db } from "@/server/core/db";
 import { embedPending, indexState } from "@/server/services/chat/indexing";
 
 async function currentVersion(userId: string, id: string) {

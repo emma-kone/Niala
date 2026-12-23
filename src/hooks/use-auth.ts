@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { api } from "@/lib/client-api";
+import { api } from "@/services/api";
 import { useAppStore } from "@/store/app-store";
 
 export function useAuth() {

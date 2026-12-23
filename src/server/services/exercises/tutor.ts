@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { foldText, wrapUntrusted } from "@/server/ai/guard";
 import { AiCallError, AiQuotaError, isAiConfigured } from "@/server/ai/provider";
 import { generateStructured } from "@/server/ai/structured";
-import { levelText } from "@/config/academic";
+import { levelText } from "@/constants/academic";
 import { leaksSolution } from "@/server/services/labs/hints";
 import { ownedAttempt, languageName, type Snapshot } from "./attempts";
 

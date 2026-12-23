@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson, ApiHttpError } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson, ApiHttpError } from "@/server/core/api-helpers";
 import { saveAnswer } from "@/server/services/exercises/attempts";
 
 /** Enregistrement d'une réponse (reprise garantie en cas d'interruption). */

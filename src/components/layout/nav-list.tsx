@@ -1,6 +1,6 @@
 import { NavLink } from "@/components/layout/nav-link";
-import { NAV_ITEMS, isNavActive } from "@/config/navigation";
-import { cn } from "@/lib/utils";
+import { NAV_ITEMS, isNavActive } from "@/constants/navigation";
+import { cn } from "@/utils/cn";
 
 /** Entrées du menu, communes à la barre latérale (éventuellement repliée) et au menu mobile (`large`). */
 export function NavList({ pathname, collapsed = false, large = false, onNavigate }: { pathname: string; collapsed?: boolean; large?: boolean; onNavigate?: () => void }) {

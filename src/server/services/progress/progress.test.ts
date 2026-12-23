@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 
-type Db = typeof import("@/lib/db").db;
+type Db = typeof import("@/server/core/db").db;
 let db: Db;
 let att: typeof import("@/server/services/exercises/attempts");
 let prog: typeof import("./progress");
@@ -36,7 +36,7 @@ beforeAll(async () => {
   process.env.DIRECT_URL = process.env.DATABASE_URL;
   process.env.STORAGE_DIR = dir;
   process.env.GEMINI_API_KEY = ""; // vide (et non supprimé) : Prisma recharge .env sinon
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   att = await import("@/server/services/exercises/attempts");
   prog = await import("./progress");
   A = (await db.user.create({ data: { email: "a@x.fr", passwordHash: "x" } })).id;
@@ -206,7 +206,7 @@ describe("cours présentés par le tableau de bord", () => {
     expect(afternoon.state).toBe("none");
     expect(afternoon.next?.date).toBe("2026-11-10");
     // Remise à zéro pour les tests suivants : vraie purge par le client non filtré.
-    const { dbAll } = await import("@/lib/db");
+    const { dbAll } = await import("@/server/core/db");
     await dbAll.scheduleEvent.deleteMany({ where: { userId: B } });
     await dbAll.subject.delete({ where: { id: s.id } });
   });

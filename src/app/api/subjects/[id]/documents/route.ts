@@ -1,6 +1,6 @@
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
-import { db } from "@/lib/db";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
+import { db } from "@/server/core/db";
 import { requireSubject } from "@/server/services/folders";
 
 /** Liste légère des documents d'une matière (sélecteurs : liens de notes, etc.). */

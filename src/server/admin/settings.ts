@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { db } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { db } from "@/server/core/db";
 import { audit } from "@/server/admin/audit";
 import { ADMIN_ROLES, ROLE_LABELS, isAdminRole, type AdminRole } from "@/server/admin/rbac";
 import type { AdminUser } from "@/server/admin/session";

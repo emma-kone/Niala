@@ -1,5 +1,5 @@
-import { requireUser, setSessionCookie } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser, setSessionCookie } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { changePassword, passwordChangeSchema } from "@/server/services/profile";
 
 /** Après le changement, les autres sessions sont fermées ; celle-ci reste ouverte avec un nouveau jeton. */

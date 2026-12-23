@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { NialaLogo } from "@/components/brand/niala-logo";
-import { LEGAL } from "@/config/legal";
-import { routes } from "@/config/routes";
+import { LEGAL } from "@/constants/legal";
+import { routes } from "@/constants/routes";
 
 /** Mise en page commune des textes légaux : publique, lisible, sans dépendre de la connexion. */
 export function LegalShell({ children }: { children: React.ReactNode }) {

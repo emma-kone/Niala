@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { isDate } from "@/server/domain/schedule";
 import { resolveActivityDay } from "@/server/domain/streak";
 import { getStreak } from "@/server/services/progress/streak";

@@ -1,7 +1,7 @@
 import type { Origin } from "@prisma/client";
-import { db,type DbTx } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { runPool } from "@/lib/concurrency";
+import { db,type DbTx } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { runPool } from "@/utils/concurrency";
 import { stitchChunks,type PageText } from "@/server/domain/chunking";
 import { parseStructure,sectionTexts } from "@/server/domain/structure-parser";
 import { AiCallError,AiQuotaError,AiUnavailableError,getProvider,isAiConfigured } from "@/server/ai/provider";

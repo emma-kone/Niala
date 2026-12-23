@@ -1,4 +1,4 @@
-import { clientIp, handle, limitDurable, readJson } from "@/lib/api-helpers";
+import { clientIp, handle, limitDurable, readJson } from "@/server/core/api-helpers";
 import { unsubscribeFromEmails } from "@/server/admin/comms";
 
 /** Désinscription des annonces par e-mail : bouton de la page /desinscription, ou « un clic » des messageries (RFC 8058). */

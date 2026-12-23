@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { AiCallError, AiQuotaError, AiUnavailableError, isAiConfigured } from "@/server/ai/provider";
 import { generateStructured } from "@/server/ai/structured";
 import { UNTRUSTED_RULES, foldText, groundedRatio, quoteInText, repairQuote, wrapUntrusted } from "@/server/ai/guard";
@@ -25,8 +25,8 @@ import {
 import { languageOf, type CodeTest, type SqlSpec } from "@/server/domain/lab-tests";
 import { loadVersionPages, pagesBetween } from "@/server/services/analysis/analysis-service";
 import { verifyCodeReference, verifySqlSpec } from "@/server/services/labs/execute";
-import { levelText } from "@/config/academic";
-import { runPool } from "@/lib/concurrency";
+import { levelText } from "@/constants/academic";
+import { runPool } from "@/utils/concurrency";
 import { purgeOccasionalExercises } from "./attempts";
 import { detectLanguage, languageLabel, type ContentLang } from "@/server/domain/language";
 import { track } from "@/server/analytics/track";

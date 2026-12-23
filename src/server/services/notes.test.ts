@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 
-type Db = typeof import("@/lib/db").db;
+type Db = typeof import("@/server/core/db").db;
 let db: Db;
 let notes: typeof import("./notes");
 let docsSvc: typeof import("./documents");
@@ -28,7 +28,7 @@ beforeAll(async () => {
   process.env.DIRECT_URL = process.env.DATABASE_URL;
   process.env.STORAGE_DIR = dir;
   process.env.SUPABASE_SERVICE_ROLE_KEY = ""; // vide (et non supprimé) : Prisma recharge .env sinon, et les tests écriraient dans le vrai stockage
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   notes = await import("./notes");
   docsSvc = await import("./documents");
 

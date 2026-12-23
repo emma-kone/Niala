@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { assertFound } from "@/lib/ownership";
+import { db } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { assertFound } from "@/server/core/ownership";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { AiCallError, AiQuotaError, getProvider, type ChatTurn } from "@/server/ai/provider";
 import { checkQuota } from "@/server/ai/structured";

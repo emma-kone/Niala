@@ -89,7 +89,7 @@ Les notes internes ne sont jamais renvoyées côté étudiant (toutes les lectur
 
 ## 6 bis. Assistant IA du back-office — `src/server/admin/assistant/`
 
-Bouton « Assistant IA » en bas à droite de toutes les rubriques (`src/features/admin/admin-assistant.tsx`).
+Bouton « Assistant IA » en bas à droite de toutes les rubriques (`src/views/admin/Assistant/admin-assistant.tsx`).
 
 * **Lecture** : l'assistant interroge les mêmes fonctions que les pages (vue d'ensemble, activité, fonctionnalités, pédagogie,
   utilisateurs et fiches, demandes et feuille de route, rapports, performance, IA, annonces, paramètres et administrateurs,
@@ -110,7 +110,7 @@ Bouton « Assistant IA » en bas à droite de toutes les rubriques (`src/feature
   d'appels IA de l'administrateur (`AI_DAILY_CALL_LIMIT`) et apparaît dans la supervision de l'IA (« Assistant du back-office »).
   Nécessite Gemini (`GEMINI_API_KEY`) : le fournisseur Anthropic de repli ne gère pas les outils.
 
-## 6 ter. Suppressions : rien n'est perdu pour les statistiques — `src/lib/soft-delete.ts`
+## 6 ter. Suppressions : rien n'est perdu pour les statistiques — `src/server/core/soft-delete.ts`
 
 Migration `20261121000000_niala_soft_delete` (colonne `deletedAt` sur `User` et sur 16 tables de contenus).
 

@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startTestDb } from "@/server/admin/test-db";
 
-type Db = typeof import("@/lib/db").db;
+type Db = typeof import("@/server/core/db").db;
 let stop: () => Promise<void>;
 let db: Db;
 let svc: typeof import("./streak");

@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { handle, limitDurable } from "@/lib/api-helpers";
+import { handle, limitDurable } from "@/server/core/api-helpers";
 import { ADMIN_INTENT_COOKIE, requestMeta } from "@/server/admin/session";
 
 /**

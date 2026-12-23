@@ -11,7 +11,7 @@ import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 type Services = {
   folders: typeof import("./folders");
   docs: typeof import("./documents");
-  db: typeof import("@/lib/db").db;
+  db: typeof import("@/server/core/db").db;
 };
 let s: Services;
 let server: PGLiteSocketServer;
@@ -38,7 +38,7 @@ beforeAll(async () => {
   process.env.STORAGE_DIR = storageDir;
   process.env.SUPABASE_SERVICE_ROLE_KEY = ""; // vide (et non supprimé) : Prisma recharge .env sinon, et les tests écriraient dans le vrai stockage
 
-  const { db } = await import("@/lib/db");
+  const { db } = await import("@/server/core/db");
   s = { db, folders: await import("./folders"), docs: await import("./documents") };
   const ua = await db.user.create({ data: { email: "a@x.fr", passwordHash: "x" } });
   const ub = await db.user.create({ data: { email: "b@x.fr", passwordHash: "x" } });

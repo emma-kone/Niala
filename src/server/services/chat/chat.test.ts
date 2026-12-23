@@ -12,7 +12,7 @@ import type { ChatEvent } from "./chat";
 let server: PGLiteSocketServer;
 let pg: PGlite;
 let dir: string;
-let db: typeof import("@/lib/db").db;
+let db: typeof import("@/server/core/db").db;
 let docs: typeof import("@/server/services/documents");
 let chat: typeof import("./chat");
 let prov: typeof import("@/server/ai/provider");
@@ -86,7 +86,7 @@ beforeAll(async () => {
   process.env.STORAGE_DIR = dir;
   process.env.SUPABASE_SERVICE_ROLE_KEY = "";
   process.env.GEMINI_API_KEY = "";
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   docs = await import("@/server/services/documents");
   chat = await import("./chat");
   prov = await import("@/server/ai/provider");
@@ -384,7 +384,7 @@ describe("recherche web", () => {
     // Suppression douce : la conversation disparaît pour l'étudiant, ses vérifications restent en base pour les statistiques.
     await expect(chat.getConversation(A, c.id)).rejects.toMatchObject({ status: 404 });
     expect(await db.conversationMessage.count({ where: { id: r.message.id } })).toBe(0);
-    const { dbAll } = await import("@/lib/db");
+    const { dbAll } = await import("@/server/core/db");
     expect(await dbAll.verificationRun.count({ where: { entityId: r.message.id } })).toBe(1);
     expect((await dbAll.conversation.findUniqueOrThrow({ where: { id: c.id } })).deletedAt).toBeInstanceOf(Date);
     __setWebSearcherForTests(undefined);

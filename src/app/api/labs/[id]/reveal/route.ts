@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { revealSolution } from "@/server/services/labs/labs";
 
 /** Solution de référence : débloquée après une réussite ou 3 essais avec les tests. */

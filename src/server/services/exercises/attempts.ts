@@ -1,11 +1,11 @@
 import { z } from "zod";
 import type { ErrorCategory, Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import type { QuestionType } from "@/server/domain/exercise-model";
 import { assistanceOf, type Assistance, type CorrectionMode, type ExerciseMode } from "@/server/domain/exercise-types";
-import { runPool } from "@/lib/concurrency";
+import { runPool } from "@/utils/concurrency";
 import { deleteDocuments } from "@/server/services/documents";
 import { gradeAnswer } from "./evaluation";
 import type { AttemptReview } from "./review";

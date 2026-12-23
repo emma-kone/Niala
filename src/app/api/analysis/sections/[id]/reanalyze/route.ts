@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit } from "@/server/core/api-helpers";
 import { reanalyzeSection } from "@/server/services/analysis/analysis-edit";
 
 export const maxDuration = 120;

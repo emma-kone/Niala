@@ -25,7 +25,7 @@ const attempt = async (email: string, password: string) => {
 
 beforeAll(async () => {
   ctx = await startTestDb();
-  const auth = await import("@/lib/auth");
+  const auth = await import("@/server/core/auth");
   for (const email of ["root@niala.test", "chef@niala.test"]) {
     await ctx.db.user.create({ data: { email, name: "Admin", passwordHash: auth.hashPassword(PASSWORD), adminRole: "SUPER_ADMIN", settings: { create: {} } } });
   }

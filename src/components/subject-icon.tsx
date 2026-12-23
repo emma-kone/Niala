@@ -3,7 +3,7 @@
 import {
   Atom, BadgeDollarSign, Binary, BookMarked, BrainCircuit, BriefcaseBusiness, Calculator, ChartColumn, Clapperboard, Cloud, CodeXml, Cpu, Database, Dna, Dumbbell, Earth, FlaskConical, Globe, IterationCw, Landmark, Languages, Lightbulb, type LucideIcon, Megaphone, MessagesSquare, Music, Network, Palette, Rocket, Scale, ScrollText, ShieldCheck, Sigma, Smartphone, SquareKanban, Stethoscope, Users, Workflow,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 import { resolveSubjectIcon, type SubjectIconId } from "@/server/domain/subject-icon";
 import { BRAND_ICONS, type BrandIconId } from "./subject-brand-icons";
 

@@ -1,5 +1,5 @@
-import { handle, limit, readJson } from "@/lib/api-helpers";
-import { streamJson } from "@/lib/ndjson";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
+import { streamJson } from "@/server/core/ndjson";
 import { assistantInputSchema, runAssistant } from "@/server/admin/assistant/assistant";
 import { PERMISSIONS } from "@/server/admin/rbac";
 import { requireAdmin } from "@/server/admin/session";

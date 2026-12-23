@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LandingPage } from "@/features/landing/landing-page";
+import { LandingPage } from "@/views/public/Home/landing-page";
 
 export const metadata: Metadata = {
   title: "Niala — vos cours, un assistant IA et votre progression",

@@ -1,5 +1,5 @@
-import { handle } from "@/lib/api-helpers";
-import { appOrigin } from "@/lib/app-origin";
+import { handle } from "@/server/core/api-helpers";
+import { appOrigin } from "@/server/core/app-origin";
 import { requireAdmin } from "@/server/admin/session";
 import { renewGuestLink } from "@/server/admin/support";
 

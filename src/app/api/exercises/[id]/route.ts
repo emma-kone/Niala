@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { deleteExercise, getExercise, setExerciseSaved } from "@/server/services/exercises/attempts";
 
 const patchSchema = z.object({ saved: z.boolean() });

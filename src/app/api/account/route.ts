@@ -1,5 +1,5 @@
-import { clearSessionCookie, requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { clearSessionCookie, requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { deleteAccount, deleteAccountSchema } from "@/server/services/profile";
 
 /** Suppression du compte (anonymisation : identité effacée, activité conservée), confirmée par le mot de passe (ou l'adresse pour un compte Google). */

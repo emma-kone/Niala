@@ -2,9 +2,9 @@ import { timingSafeEqual } from "node:crypto";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { AuthError, hmacFor } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { AuthError, hmacFor } from "@/server/core/auth";
+import { db } from "@/server/core/db";
 import { audit } from "@/server/admin/audit";
 import { ADMIN_BASE, can, isAdminRole, permissionsOf, type AdminRole, type Permission } from "@/server/admin/rbac";
 

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { ZodError } from "zod";
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mesure des requêtes d'API pour la supervision technique : route, méthode, statut, durée, classe d'erreur.

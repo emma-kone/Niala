@@ -12,11 +12,11 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (n: string) => (jar.has(n) ? { value: jar.get(n)! } : undefined), set: (n: string, v: string) => jar.set(n, v) }),
 }));
 
-type Db = typeof import("@/lib/db").db;
+type Db = typeof import("@/server/core/db").db;
 let db: Db;
 let accounts: typeof import("./accounts");
 let profile: typeof import("./profile");
-let auth: typeof import("@/lib/auth");
+let auth: typeof import("@/server/core/auth");
 let server: PGLiteSocketServer;
 let pg: PGlite;
 let dir: string;
@@ -36,10 +36,10 @@ beforeAll(async () => {
   process.env.DIRECT_URL = process.env.DATABASE_URL;
   process.env.STORAGE_DIR = dir;
   process.env.SUPABASE_SERVICE_ROLE_KEY = ""; // vide (et non supprimé) : Prisma recharge .env sinon, et les tests écriraient dans le vrai stockage
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   accounts = await import("./accounts");
   profile = await import("./profile");
-  auth = await import("@/lib/auth");
+  auth = await import("@/server/core/auth");
 }, 120_000);
 
 afterAll(async () => {

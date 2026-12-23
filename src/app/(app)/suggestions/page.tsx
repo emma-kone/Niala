@@ -1,4 +1,4 @@
-import { SuggestionsModule } from "@/features/support/help-section";
+import { SuggestionsModule } from "@/views/student/Suggestions/help-section";
 
 export const metadata = { title: "Suggestions et retours — Niala" };
 

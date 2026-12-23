@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { listAudit } from "@/server/admin/audit-log";
 import { AUDIT_ACTIONS } from "@/server/admin/audit";
 import { audienceOptions, countAudience, listAnnouncements } from "@/server/admin/comms";

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { receiveLocalUpload } from "@/server/services/documents";
 import { getStorage } from "@/server/storage";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { ApiHttpError } from "@/server/core/api-helpers";
 
 /** Dépôt du fichier quand le stockage est local (avec Supabase, le client dépose directement). */
 export async function PUT(req: Request, ctx: { params: Promise<{ versionId: string }> }) {

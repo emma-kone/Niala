@@ -1,5 +1,5 @@
-import { handle, readJson } from "@/lib/api-helpers";
-import { appOrigin } from "@/lib/app-origin";
+import { handle, readJson } from "@/server/core/api-helpers";
+import { appOrigin } from "@/server/core/app-origin";
 import { requireAdmin } from "@/server/admin/session";
 import { deleteRequests, getRequestAdmin, updateRequest } from "@/server/admin/support";
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { generateConceptMap, generateStructureMap } from "@/server/services/maps";
 
 const schema = z.object({ analysisId: z.string().min(1), kind: z.enum(["STRUCTURE", "CONCEPT"]) });

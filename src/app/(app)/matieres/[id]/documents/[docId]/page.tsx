@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import ReaderView from "@/features/reader/reader-view";
+import ReaderView from "@/views/student/Reader/reader-view";
 
 export default async function ReaderPage({ params }: { params: Promise<{ id: string; docId: string }> }) {
   const { id, docId } = await params;

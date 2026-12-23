@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GripHorizontal, Maximize2, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 import { AGENT_MARGIN, AGENT_STORAGE_KEY, DEFAULT_FRAC, clampPoint, fracToPoint, isDrag, panelSize, parseFrac, placePanel, pointToFrac, type Pt, type Size } from "@/components/ai-agent/agent-logic";
-import { routes } from "@/config/routes";
+import { routes } from "@/constants/routes";
 
 // Agent IA flottant : Clay, le robot du portfolio, présent sur toute la plateforme étudiante. On le déplace à la souris (ou au
 // doigt, ou aux flèches du clavier) ; un clic sur lui le fait sauter et ouvre une discussion compacte avec l'assistant, sans
@@ -15,7 +15,7 @@ import { routes } from "@/config/routes";
 // saute de joie à chaque clic sur un bouton ou un lien de la page, et commente brièvement la page où l'on arrive.
 // Le robot (shader WebGL) et le panneau sont chargés à part : ils n'alourdissent pas le premier affichage.
 
-const ChatPanel = dynamic(() => import("@/features/chat/chat-panel"), { ssr: false, loading: () => <p className="p-4 text-sm text-muted-foreground">Chargement de l&apos;assistant…</p> });
+const ChatPanel = dynamic(() => import("@/views/student/Chat/chat-panel"), { ssr: false, loading: () => <p className="p-4 text-sm text-muted-foreground">Chargement de l&apos;assistant…</p> });
 
 const ClayRobot = dynamic(() => import("@/components/ai-agent/clay-robot"), { ssr: false });
 

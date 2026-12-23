@@ -1,7 +1,7 @@
 import { after } from "next/server";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
-import { streamJson } from "@/lib/ndjson";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
+import { streamJson } from "@/server/core/ndjson";
 import { messageSchema, sendMessage, takeLastTurn, type ChatImage } from "@/server/services/chat/chat";
 import { beginTurn, stopTurn } from "@/server/services/chat/turns";
 

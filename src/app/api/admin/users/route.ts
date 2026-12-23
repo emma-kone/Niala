@@ -1,4 +1,4 @@
-import { handle } from "@/lib/api-helpers";
+import { handle } from "@/server/core/api-helpers";
 import { requireAdmin } from "@/server/admin/session";
 import { listUsers } from "@/server/admin/users";
 

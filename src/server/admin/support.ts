@@ -1,10 +1,10 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { hmacFor } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { hmacFor } from "@/server/core/auth";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
 import { emailHtml, trySendEmail } from "@/server/email";
 import { audit } from "@/server/admin/audit";
 import type { AdminUser } from "@/server/admin/session";

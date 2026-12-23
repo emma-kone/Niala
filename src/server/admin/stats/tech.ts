@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 // Statistiques : client non filtré, les contenus supprimés par les étudiants restent comptés.
-import { dbAll as db } from "@/lib/db";
+import { dbAll as db } from "@/server/core/db";
 import { audit } from "@/server/admin/audit";
 import { getSetting } from "@/server/admin/settings";
 import { bucketSql, cached, clearStatsCache, fillSeries, n, periodKey, ratio, round1, type Period } from "@/server/admin/stats/common";

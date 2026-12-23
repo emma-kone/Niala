@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
 import { DEFAULT_PREFS,PRIORITIES,TASK_STATUSES,TASK_TYPES,effectiveStatus,isOpen,planStudySessions,type BusySlot,type PlannerPrefs,type StoredStatus } from "@/server/domain/academic";
 import { addDays,breakOverlap,findConflicts,isDate,overlaps,validateTimes,weekday } from "@/server/domain/schedule";
 import { loadBreaks,occurrencesBetween,ownedSchedule } from "./agenda";

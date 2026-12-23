@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { getAnalysis, runAnalysis } from "@/server/services/analysis/analysis-service";
 
 // L'analyse (structure + appels IA) peut durer plusieurs minutes sur un long cours.

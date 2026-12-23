@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import CreateExercisePage from "@/features/exercises/create-page";
+import CreateExercisePage from "@/views/student/Exercises/create-page";
 
 export default function NewFreeExercisePage() {
   return (

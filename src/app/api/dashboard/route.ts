@@ -1,6 +1,6 @@
-import { FEATURES } from "@/config/features";
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { FEATURES } from "@/constants/features";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { dashboard } from "@/server/services/progress/progress";
 import { isDate } from "@/server/domain/schedule";
 

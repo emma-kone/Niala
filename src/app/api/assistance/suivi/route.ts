@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { clientIp, handle, limit, limitDurable, readJson } from "@/lib/api-helpers";
+import { clientIp, handle, limit, limitDurable, readJson } from "@/server/core/api-helpers";
 import { getGuestThread, replyAsGuest } from "@/server/admin/support";
 
 // Le jeton du lien de suivi voyage dans le corps de la requête (jamais dans l'adresse : il n'apparaît dans aucun journal).

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { hashPassword, verifyPassword } from "@/lib/auth";
-import { db, dbAll } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { hashPassword, verifyPassword } from "@/server/core/auth";
+import { db, dbAll } from "@/server/core/db";
 import { avatarSchema, profileColumns, profileInputSchema } from "@/server/domain/profile";
 import { getStorage, withPreviewKeys } from "@/server/storage";
 import { MIN_PASSWORD_LENGTH, hasPassword } from "./accounts";

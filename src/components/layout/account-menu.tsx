@@ -4,16 +4,16 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Monitor, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
-import { api } from "@/lib/client-api";
-import { routes } from "@/config/routes";
-import { cn } from "@/lib/utils";
+import { api } from "@/services/api";
+import { routes } from "@/constants/routes";
+import { cn } from "@/utils/cn";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme, type ThemeChoice } from "@/components/theme/theme-provider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AppUser } from "@/store/app-store";
-import { PROFILE_KEY, fetchProfile, profileSummary } from "@/features/profile/types";
-import { UserAvatar } from "@/features/profile/user-avatar";
+import { PROFILE_KEY, fetchProfile, profileSummary } from "@/views/student/Profile/types";
+import { UserAvatar } from "@/components/user-avatar";
 
 const THEMES: { value: ThemeChoice; label: string; icon: LucideIcon }[] = [
   { value: "light", label: "Clair", icon: Sun },

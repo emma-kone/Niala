@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Info, Minus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 import { fmtNumber } from "@/components/admin/format";
 import { DismissibleNotice } from "@/components/admin/dismissible";
 import type { Kpi } from "@/server/admin/stats/overview";

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { deleteSession, setSessionDone } from "@/server/services/agenda/tasks";
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {

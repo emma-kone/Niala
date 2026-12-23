@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { recordOpening, recordReading } from "@/server/services/documents";
 
 const schema = z.object({ page: z.number().int().min(1).max(100_000) });

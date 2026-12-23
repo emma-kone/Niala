@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 import { audit } from "@/server/admin/audit";
 import { verifyAccessCode } from "@/server/admin/gate";
 

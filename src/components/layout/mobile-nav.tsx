@@ -7,8 +7,8 @@ import { NialaLogo, NialaMark, NialaWordmark } from "@/components/brand/niala-lo
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { NavList } from "@/components/layout/nav-list";
-import { FEATURES } from "@/config/features";
-import { StreakBadge } from "@/features/streak/streak-badge";
+import { FEATURES } from "@/constants/features";
+import { StreakBadge } from "@/components/streak/streak-badge";
 import type { AppUser } from "@/store/app-store";
 
 /** En dessous de 1024 px : une barre compacte et un menu burger qui reprend la navigation complète. */

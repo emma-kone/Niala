@@ -1,5 +1,5 @@
-import { requireUser, setSessionCookie } from "@/lib/auth";
-import { handle, limit } from "@/lib/api-helpers";
+import { requireUser, setSessionCookie } from "@/server/core/auth";
+import { handle, limit } from "@/server/core/api-helpers";
 import { revokeSessions } from "@/server/services/profile";
 
 /** Ferme la session sur tous les autres appareils ; l'appareil courant reste connecté. */

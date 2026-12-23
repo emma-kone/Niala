@@ -1,8 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { hmacFor } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { hmacFor } from "@/server/core/auth";
+import { db } from "@/server/core/db";
 import { audit } from "@/server/admin/audit";
 import { can, permissionsOf, ROLE_LABELS, sectionsFor } from "@/server/admin/rbac";
 import { requireAdmin, type AdminUser } from "@/server/admin/session";

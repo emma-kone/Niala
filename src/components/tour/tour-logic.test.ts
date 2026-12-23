@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADMIN_TOUR, STUDENT_TOUR } from "@/features/tour/steps";
+import { ADMIN_TOUR, STUDENT_TOUR } from "@/constants/tour-steps";
 import { keepVisibleSteps, placePopover, storageKey } from "@/components/tour/tour-logic";
 
 const view = { w: 1280, h: 800 };

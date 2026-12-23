@@ -6,10 +6,10 @@ const setSessionCookie = vi.fn(async () => undefined);
 const clearLinkCookie = vi.fn(async () => undefined);
 const linkGoogleAccount = vi.fn();
 
-vi.mock("@/lib/auth", async (original) => ({ ...(await original<typeof import("@/lib/auth")>()), getPendingLink, setSessionCookie, clearLinkCookie }));
+vi.mock("@/server/core/auth", async (original) => ({ ...(await original<typeof import("@/server/core/auth")>()), getPendingLink, setSessionCookie, clearLinkCookie }));
 vi.mock("@/server/services/accounts", async (original) => ({ ...(await original<typeof import("@/server/services/accounts")>()), linkGoogleAccount }));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
-vi.mock("@/lib/db", () => ({ db: {} }));
+vi.mock("@/server/core/db", () => ({ db: {} }));
 
 const { POST, DELETE } = await import("./route");
 const { LinkError } = await import("@/server/services/accounts");

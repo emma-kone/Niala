@@ -1,10 +1,10 @@
 import { createHash,randomBytes,randomUUID } from "node:crypto";
 import { after } from "next/server";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { markActivity } from "@/server/services/progress/streak";
-import { extractContent } from "@/lib/extraction";
+import { extractContent } from "@/server/core/extraction";
 import { getStorage,newStorageKey,previewKey,withPreviewKeys } from "@/server/storage";
 import { canConvertToPdf,convertToPdf } from "@/server/pdf/convert";
 import { chunkPages,splitPages,stitchChunks,type PageText } from "@/server/domain/chunking";
@@ -19,7 +19,7 @@ MAX_UPLOAD_MB_CEILING,
 import { pathTo } from "@/server/domain/folder-tree";
 import { loadFolders,requireSubject } from "@/server/services/folders";
 import { track } from "@/server/analytics/track";
-import { runPool } from "@/lib/concurrency";
+import { runPool } from "@/utils/concurrency";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Documents V2 : l'ORIGINAL est stocké tel quel (DocumentVersion.storageKey) ; le texte

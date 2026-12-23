@@ -7,7 +7,7 @@ let ctx: Ctx;
 let rbac: typeof import("@/server/admin/rbac");
 let support: typeof import("@/server/admin/support");
 let comms: typeof import("@/server/admin/comms");
-let lib: typeof import("@/lib/db");
+let lib: typeof import("@/server/core/db");
 type AdminUserT = import("@/server/admin/session").AdminUser;
 let root: AdminUserT;
 let student: string;
@@ -15,7 +15,7 @@ const sent: { url: string; body: unknown }[] = [];
 
 beforeAll(async () => {
   ctx = await startTestDb();
-  lib = await import("@/lib/db");
+  lib = await import("@/server/core/db");
   rbac = await import("@/server/admin/rbac");
   support = await import("@/server/admin/support");
   comms = await import("@/server/admin/comms");

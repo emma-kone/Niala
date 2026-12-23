@@ -79,6 +79,9 @@ export const MODULES = {
   profile: "Profil",
 } as const;
 export type ModuleKey = keyof typeof MODULES;
+/** Dossier d'interface de chaque module (src/views/student/…), cité dans les fiches d'anomalies du back-office. */
+const MODULE_VIEWS: Partial<Record<ModuleKey, string>> = { code: "Labs", sql: "Labs", diagram: "Diagrams", assistant: "Chat", documents: "Reader" };
+export const moduleViewDir = (m: string) => `src/views/student/${MODULE_VIEWS[m as ModuleKey] ?? m.charAt(0).toUpperCase() + m.slice(1)}/`;
 export const isModule = (v: unknown): v is ModuleKey => typeof v === "string" && v in MODULES;
 
 export const CATEGORIES = {

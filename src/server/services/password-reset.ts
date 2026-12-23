@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { hashPassword } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { hashPassword } from "@/server/core/auth";
+import { db } from "@/server/core/db";
 import { emailConfigured, sendEmail } from "@/server/email";
 import { MIN_PASSWORD_LENGTH, hasPassword } from "./accounts";
 

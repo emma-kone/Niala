@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
-import { getCurrentUser } from "@/lib/auth";
-import { routes } from "@/config/routes";
+import { getCurrentUser } from "@/server/core/auth";
+import { routes } from "@/constants/routes";
 import { sessionBootstrap } from "@/server/services/session";
 
 // La session et les préférences sont lues ici, côté serveur : la structure de l'application s'affiche

@@ -9,7 +9,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import type { AiProvider } from "@/server/ai/provider";
 
-type Db = typeof import("@/lib/db").db;
+type Db = typeof import("@/server/core/db").db;
 let db: Db;
 let docs: typeof import("@/server/services/documents");
 let analysis: typeof import("@/server/services/analysis/analysis-service");
@@ -83,7 +83,7 @@ beforeAll(async () => {
   process.env.STORAGE_DIR = dir;
   process.env.SUPABASE_SERVICE_ROLE_KEY = ""; // vide (et non supprimé) : Prisma recharge .env sinon, et les tests écriraient dans le vrai stockage
   process.env.GEMINI_API_KEY = ""; // vide (et non supprimé) : Prisma recharge .env sinon
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   docs = await import("@/server/services/documents");
   analysis = await import("@/server/services/analysis/analysis-service");
   maps = await import("./maps");

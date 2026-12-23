@@ -1,6 +1,6 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/server/core/auth";
 import { z } from "zod";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { submitAttempt } from "@/server/services/exercises/attempts";
 
 export const maxDuration = 300;
