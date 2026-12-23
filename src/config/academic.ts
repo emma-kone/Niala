@@ -42,4 +42,3 @@ export const isLevel = (v: unknown): v is Level => typeof v === "string" && (LEV
 export const isLevelChoice = (v: unknown): v is LevelChoice => typeof v === "string" && (LEVEL_CHOICES as readonly string[]).includes(v);
 /** Intitulé d'un niveau : celui de la liste, ou le texte saisi pour « Autre ». */
 export const levelText = (level: string | null | undefined, other?: string | null): string | null => (level === OTHER_LEVEL ? other?.trim() || "Autre" : isLevel(level) ? LEVEL_LABEL[level] : null);
-export const levelLabel = levelText;

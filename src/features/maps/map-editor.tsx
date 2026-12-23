@@ -244,7 +244,7 @@ function Editor({ map: initial }: { map: MapDetail }) {
   useEffect(() => {
     const onHide = () => {
       if (!dirty.current || current() === "conflict") return;
-      void fetch(`/api/maps/${initial.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()), keepalive: true, credentials: "same-origin" }).catch(() => undefined);
+      void api.request("PUT", `/api/maps/${initial.id}`, payload(), true).catch(() => undefined);
       dirty.current = false;
     };
     window.addEventListener("pagehide", onHide);

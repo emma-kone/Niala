@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CalendarClock, Plus, Trash2 } from "lucide-react";
-import { api, ApiError } from "@/lib/client-api";
+import { api, ApiError, errText } from "@/lib/client-api";
 import { confirmAction, notify } from "@/components/notifications";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -16,7 +16,6 @@ import { announceTasksChanged } from "./use-course-reminders";
 const selectCls = "h-9 w-full rounded-md border bg-background px-2 text-sm";
 const REMINDERS = [{ v: "0", l: "À l'heure prévue" }, { v: "15", l: "15 minutes avant" }, { v: "60", l: "1 heure avant" }, { v: "1440", l: "La veille (24 heures avant)" }, { v: "10080", l: "1 semaine avant" }, { v: "", l: "Aucun rappel" }];
 const EDITABLE_STATUS = ["A_COMMENCER", "EN_COURS", "EN_ATTENTE", "TERMINE", "SOUMIS", "ANNULE"] as const;
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 
 export interface TaskDraft {
   title?: string;

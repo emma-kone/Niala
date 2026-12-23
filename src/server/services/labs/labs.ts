@@ -45,8 +45,6 @@ interface FileJson {
   content: string;
 }
 
-const fileSchema = z.object({ name: text(60), language: text(20), content: z.string().max(MAX_CODE) });
-
 const DEFAULT_FILE: Record<string, { name: string; content: string }> = {
   python: { name: "main.py", content: "# Écrivez votre code Python ici\nprint('Bonjour')\n" },
   javascript: { name: "main.js", content: "// Écrivez votre code JavaScript ici\nconsole.log('Bonjour');\n" },

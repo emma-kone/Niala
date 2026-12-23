@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { Briefcase, Calendar, CalendarDays, CalendarPlus, CalendarRange, Check, ChevronLeft, ChevronRight, Coffee, FilePlus2, FileUp, GraduationCap, MapPin, Palmtree, Pencil, Plus, Repeat, Rows3, Settings2, Trash2, TriangleAlert, User, X, type LucideIcon } from "lucide-react";
-import { api, ApiError } from "@/lib/client-api";
+import { api, ApiError, errText } from "@/lib/client-api";
 import { confirmAction, notify } from "@/components/notifications";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,6 @@ interface Timetable { id: string; label: string; fileName: string; source: strin
 interface TimetablesData { imports: Timetable[]; activeId: string | null }
 export const TIMETABLES_KEY = ["agenda-timetables"] as const;
 
-const errText = (e: unknown, fb: string) => (e instanceof Error && e.message ? e.message : fb);
 
 /** Exécute une écriture ; un conflit (pause, chevauchement) devient une demande de confirmation. */
 async function withConfirm(write: (force: boolean) => Promise<unknown>) {

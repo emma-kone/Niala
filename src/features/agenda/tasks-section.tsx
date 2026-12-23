@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Bell, BellOff, CheckCircle2, Circle, Clock, ListTodo, Plus, RotateCcw, Timer } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { notify } from "@/components/notifications";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,6 @@ import { announceTasksChanged } from "./use-course-reminders";
 import { STATUS_LABEL, TASK_META, formatDay, localClock, type SubjectOption, type TaskDto } from "./types";
 
 const DONE = (t: TaskDto) => t.status === "TERMINE" || t.status === "SOUMIS" || t.status === "ANNULE";
-const errText = (e: unknown, fb: string) => (e instanceof Error && e.message ? e.message : fb);
 const reminderText = (t: TaskDto) => {
   const m = t.reminderMinutes?.[0];
   if (m === undefined) return "Sans rappel";

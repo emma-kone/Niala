@@ -102,7 +102,6 @@ export function recommendationHref(r: Recommendation): string | null {
   return r.documentId ? `${routes.subject(r.subjectId)}/documents/${r.documentId}` : routes.subject(r.subjectId);
 }
 
-export const ACTION_LABEL: Record<Recommendation["type"], string> = { EXERCISE: "Créer un exercice ciblé", REVIEW: "Relire le cours", LAB: "Ouvrir le laboratoire" };
 export const pct = (n: number) => `${Math.round(n * 100)} %`;
 
 /** Quantité de preuves derrière une estimation : un repère qualitatif, jamais une probabilité d'exactitude. */

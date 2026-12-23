@@ -4,6 +4,7 @@ import { ApiHttpError } from "@/lib/api-helpers";
 import { hashPassword } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { emailConfigured, sendEmail } from "@/server/email";
+import { MIN_PASSWORD_LENGTH, hasPassword } from "./accounts";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mot de passe oublié. Un lien à usage unique est créé ; seule l'empreinte SHA-256 du jeton est conservée en base.
@@ -13,13 +14,11 @@ import { emailConfigured, sendEmail } from "@/server/email";
 //   elle ne révèle jamais si l'adresse possède un compte.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const MIN_PASSWORD_LENGTH = 10;
 const USER_LINK_TTL_MS = 30 * 60_000;
 const ADMIN_LINK_TTL_MS = 24 * 3_600_000;
 export const RESET_REQUEST_SUBJECT = "Mot de passe oublié";
 
 const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
-const hasPassword = (hash: string) => hash.startsWith("scrypt$");
 
 export const forgotSchema = z.object({ email: z.string().trim().toLowerCase().email("Adresse e-mail invalide.").max(320) });
 export const resetSchema = z.object({

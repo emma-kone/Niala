@@ -129,7 +129,6 @@ export const REQUEST_TYPES = {
   ASSISTANCE: "Demande d'assistance",
   OTHER: "Autre",
 } as const;
-export type RequestType = keyof typeof REQUEST_TYPES;
 
 export const REQUEST_STATUSES = {
   RECEIVED: "Reçue",
@@ -162,7 +161,5 @@ export const ROADMAP_STATUSES = {
   DEPLOYED: "Déployée",
   REJECTED: "Non retenue",
 } as const;
-export type RoadmapStatus = keyof typeof ROADMAP_STATUSES;
 
 export const ACCOUNT_STATUSES = { ACTIVE: "Actif", SUSPENDED: "Suspendu", DISABLED: "Désactivé", DELETED: "Supprimé (anonymisé)" } as const;
-export type AccountStatus = keyof typeof ACCOUNT_STATUSES;

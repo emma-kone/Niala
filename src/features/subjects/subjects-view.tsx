@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { FileText, FolderOpen, MoreVertical, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { FileText, FolderOpen, MoreVertical, NotebookPen, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { api, errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 import { SUBJECT_ICON_CHOICES, SubjectGlyph, SubjectIcon, subjectIconLabel } from "@/components/subject-icon";
 import { isSubjectIconId, suggestSubjectIcon, type SubjectIconId } from "@/server/domain/subject-icon";
@@ -40,10 +40,6 @@ interface SubjectDto {
 
 const PALETTE = ["#8b5cf6", "#059669", "#d97706", "#2563eb", "#db2777", "#0d9488", "#dc2626", "#475569"];
 
-function errorText(e: unknown, fallback: string) {
-  return e instanceof Error ? e.message : fallback;
-}
-
 export default function SubjectsView() {
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -68,7 +64,7 @@ export default function SubjectsView() {
       qc.setQueryData(["subjects"], res.subjects);
       setSubjects(res.subjects);
     } catch (e) {
-      setError(errorText(e, "Impossible de charger vos matières."));
+      setError(errText(e, "Impossible de charger vos matières."));
     }
   }, [qc]);
   useBackgroundRefresh(load, { topics: ["subjects"] });
@@ -82,7 +78,7 @@ export default function SubjectsView() {
       const res = await api.get<{ consequences: { documents: number } }>(`/api/subjects/${subject.id}`);
       setDeleting({ subject, documents: res.consequences.documents });
     } catch (e) {
-      toast({ title: "Suppression impossible", description: errorText(e, "Réessayez."), variant: "destructive" });
+      toast({ title: "Suppression impossible", description: errText(e, "Réessayez."), variant: "destructive" });
     }
   }
 
@@ -94,7 +90,7 @@ export default function SubjectsView() {
       setDeleting(null);
       await load();
     } catch (e) {
-      toast({ title: "Suppression impossible", description: errorText(e, "Réessayez."), variant: "destructive" });
+      toast({ title: "Suppression impossible", description: errText(e, "Réessayez."), variant: "destructive" });
     }
   }
 
@@ -105,9 +101,12 @@ export default function SubjectsView() {
           <h1 className="typo-h1">Mes matières</h1>
           <p className="typo-subtitle mt-1">Chaque matière regroupe vos fichiers, dossiers, notes et exercices.</p>
         </div>
-        <Button onClick={() => setEditing({ subject: null })} className="gap-2">
-          <Plus className="h-4 w-4" aria-hidden /> Nouvelle matière
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" className="gap-2"><Link href={routes.notes}><NotebookPen className="h-4 w-4" aria-hidden /> Toutes mes notes</Link></Button>
+          <Button onClick={() => setEditing({ subject: null })} className="gap-2">
+            <Plus className="h-4 w-4" aria-hidden /> Nouvelle matière
+          </Button>
+        </div>
       </header>
 
       {error && (
@@ -244,7 +243,7 @@ function SubjectDialog({
       else await api.post("/api/subjects", { name, color, icon });
       await onSaved();
     } catch (err) {
-      setError(errorText(err, "Enregistrement impossible."));
+      setError(errText(err, "Enregistrement impossible."));
     } finally {
       setBusy(false);
     }

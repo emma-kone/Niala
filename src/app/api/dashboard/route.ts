@@ -1,3 +1,4 @@
+import { FEATURES } from "@/config/features";
 import { requireUser } from "@/lib/auth";
 import { handle } from "@/lib/api-helpers";
 import { dashboard } from "@/server/services/progress/progress";
@@ -13,6 +14,6 @@ export async function GET(req: Request) {
     const date = isDate(q.get("date") ?? "") ? q.get("date")! : now.toISOString().slice(0, 10);
     const raw = Number(q.get("minutes"));
     const minutes = q.get("minutes") !== null && Number.isInteger(raw) && raw >= 0 && raw < 1440 ? raw : now.getUTCHours() * 60 + now.getUTCMinutes();
-    return dashboard(user.id, { date, minutes });
+    return dashboard(user.id, { date, minutes }, { withAgenda: FEATURES.agenda });
   });
 }

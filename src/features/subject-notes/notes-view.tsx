@@ -1,35 +1,32 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, FileText, FilePlus2, NotebookPen, Plus, Search, Sparkles } from "lucide-react";
-import { api } from "@/lib/client-api";
-import { SubjectIcon } from "@/components/subject-icon";
+import { useRouter,useSearchParams } from "next/navigation";
+import { useCallback,useEffect,useRef,useState } from "react";
+import { ArrowLeft,FileText,FilePlus2,NotebookPen,Plus,Search,Sparkles } from "lucide-react";
+import { api,errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { SubjectTabs } from "@/features/subject-files/tabs";
-import { NOTE_KIND_LABEL, type NoteKind, type NoteListItem } from "@/features/notes/types";
+import { Select,SelectContent,SelectItem,SelectTrigger,SelectValue } from "@/components/ui/select";
+import { DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { SubjectHeader,SubjectNotFound,type SubjectHead } from "@/features/subject-files/tabs";
+import { NOTE_KIND_LABEL,type NoteKind,type NoteListItem } from "@/features/notes/types";
 import { useCachedState } from "@/hooks/use-cached-state";
 import { useBackgroundRefresh } from "@/hooks/use-background-refresh";
 
 // L'éditeur riche est volumineux : la liste des notes s'affiche sans l'attendre.
 const NoteEditor = dynamic(() => import("@/features/notes/note-editor").then((m) => m.NoteEditor), { ssr: false, loading: () => <Skeleton className="h-96 rounded-2xl" /> });
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 
 export default function SubjectNotesView({ subjectId }: { subjectId: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const selected = params.get("note");
 
-  const [subject, setSubject] = useCachedState<{ name: string; color: string; icon?: string | null } | null>(["subject", subjectId], null);
+  const [subject, setSubject] = useCachedState<SubjectHead | null>(["subject", subjectId], null);
   const [notes, setNotes] = useCachedState<NoteListItem[] | null>(["notes", subjectId], null);
   const [error, setError] = useState<{ message: string; status?: number } | null>(null);
   const [search, setSearch] = useState("");
@@ -46,7 +43,7 @@ export default function SubjectNotesView({ subjectId }: { subjectId: string }) {
   }, [search]);
 
   useEffect(() => {
-    api.get<{ subject: { name: string; color: string; icon?: string | null } }>(`/api/subjects/${subjectId}`).then((r) => setSubject(r.subject)).catch((e) => setError({ message: errText(e, "Matière introuvable."), status: (e as { status?: number }).status }));
+    api.get<{ subject: SubjectHead }>(`/api/subjects/${subjectId}`).then((r) => setSubject(r.subject)).catch((e) => setError({ message: errText(e, "Matière introuvable."), status: (e as { status?: number }).status }));
     api.get<{ documents: { id: string; name: string }[] }>(`/api/subjects/${subjectId}/documents`).then((r) => setDocs(r.documents)).catch(() => undefined);
   }, [subjectId]);
 
@@ -89,29 +86,13 @@ export default function SubjectNotesView({ subjectId }: { subjectId: string }) {
     }
   }
 
-  if (error?.status === 404 && !notes) {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="typo-h2">Matière introuvable</h1>
-        <Button asChild variant="outline" className="mt-6"><Link href={routes.subjects}>Mes matières</Link></Button>
-      </div>
-    );
-  }
+  if (error?.status === 404 && !notes) return <SubjectNotFound />;
 
   const filtersActive = kind !== "all" || doc !== "all" || !!query;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <nav aria-label="Fil d'Ariane" className="mb-1 flex items-center gap-1 text-sm text-muted-foreground">
-        <Link href={routes.subjects} className="hover:text-foreground">Mes matières</Link>
-        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-        <Link href={routes.subject(subjectId)} className="hover:text-foreground">{subject?.name ?? "…"}</Link>
-      </nav>
-      <h1 className="typo-h1 mb-5 flex items-center gap-3">
-        {subject && <SubjectIcon icon={subject.icon} name={subject.name} color={subject.color} />}
-        {subject?.name ?? <Skeleton className="h-8 w-48" />}
-      </h1>
-      <SubjectTabs subjectId={subjectId} active="notes" />
+      <SubjectHeader subjectId={subjectId} subject={subject} active="notes" />
 
       <div className="grid gap-4 md:grid-cols-[20rem_1fr]">
         {/* ── Liste ── */}

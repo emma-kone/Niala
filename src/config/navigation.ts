@@ -1,18 +1,5 @@
-import {
-  BookOpen,
-  CalendarDays,
-  Database,
-  FilePlus2,
-  Home,
-  MessageSquare,
-  MessageSquarePlus,
-  NotebookPen,
-  Settings,
-  Terminal,
-  Workflow,
-  TrendingUp,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpen, CalendarDays, FilePlus2, Home, MessageSquare, type LucideIcon } from "lucide-react";
+import { FEATURES } from "@/config/features";
 import { routes } from "@/config/routes";
 
 export interface NavItem {
@@ -23,34 +10,16 @@ export interface NavItem {
   alsoActiveFor?: string[];
 }
 
-export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
-  {
-    label: "Général",
-    items: [
-      { href: routes.home, label: "Tableau de bord", icon: Home, match: "exact" },
-      { href: routes.subjects, label: "Matières", icon: BookOpen, match: "prefix" },
-      { href: routes.agenda, label: "Agenda", icon: CalendarDays, match: "prefix" },
-      { href: routes.exercises, label: "Exercices", icon: FilePlus2, match: "prefix" },
-      { href: routes.code, label: "Labo de code", icon: Terminal, match: "prefix" },
-      { href: routes.sql, label: "Labo SQL", icon: Database, match: "prefix" },
-      { href: routes.diagrams, label: "Labo diagrammes", icon: Workflow, match: "prefix" },
-      { href: routes.assistant, label: "Assistant IA", icon: MessageSquare, match: "prefix" },
-    ],
-  },
-  {
-    label: "Outils",
-    items: [
-      { href: routes.notes, label: "Notes", icon: NotebookPen, match: "prefix" },
-      { href: routes.progress, label: "Progression", icon: TrendingUp, match: "prefix" },
-      { href: routes.suggestions, label: "Suggestions", icon: MessageSquarePlus, match: "prefix" },
-      { href: routes.settings, label: "Paramètres", icon: Settings, match: "prefix" },
-    ],
-  },
+/** Le menu suit la boucle d'étude. Paramètres et suggestions sont dans le menu du compte. */
+export const NAV_ITEMS: NavItem[] = [
+  { href: routes.home, label: "Accueil", icon: Home, match: "exact" },
+  { href: routes.subjects, label: "Matières", icon: BookOpen, match: "prefix", alsoActiveFor: [routes.notes] },
+  ...(FEATURES.agenda ? [{ href: routes.agenda, label: "Agenda", icon: CalendarDays, match: "prefix" as const }] : []),
+  { href: routes.exercises, label: "S'exercer", icon: FilePlus2, match: "prefix", alsoActiveFor: [routes.progress, routes.code, routes.sql, routes.diagrams] },
+  { href: routes.assistant, label: "Assistant", icon: MessageSquare, match: "prefix" },
 ];
 
-export const APP_NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
-
-/** Un exercice rangé dans une matière (/matieres/<id>/exercices/…) appartient au module Exercices, pas à la liste des matières. */
+/** Un exercice rangé dans une matière (/matieres/<id>/exercices/…) appartient à « S'exercer », pas à la liste des matières. */
 const SUBJECT_EXERCISE_PATH = /^\/matieres\/[^/]+\/exercices(\/|$)/;
 
 export function isNavActive(pathname: string, item: NavItem): boolean {

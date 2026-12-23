@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, ExternalLink, FlaskConical, Loader2, MessageCircleQuestion, RefreshCw, RotateCcw, Sparkles, Timer } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import { TYPE_LABEL } from "@/server/domain/exercise-types";
@@ -26,7 +26,6 @@ import { AttemptTimerBar, formatDuration, useAttemptTimer } from "./attempt-time
 const RichText = dynamic(() => import("./rich-text"));
 
 type SaveState = "saved" | "saving" | "error";
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 const isFilled = (v: unknown) =>
   v != null && v !== "" && !(Array.isArray(v) && v.length === 0) && !(typeof v === "object" && !Array.isArray(v) && Object.values(v as object).every((x) => !x));
 
@@ -122,7 +121,7 @@ export default function AttemptView({ subjectId, exerciseId, attemptId }: { subj
   useEffect(() => {
     const onHide = () => {
       for (const [position, value] of pending.current) {
-        void fetch(`/api/attempts/${attemptId}/answers/${position}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value }), keepalive: true, credentials: "same-origin" }).catch(() => undefined);
+        void api.request("PUT", `/api/attempts/${attemptId}/answers/${position}`, { value }, true).catch(() => undefined);
       }
       pending.current.clear();
     };

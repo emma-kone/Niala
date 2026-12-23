@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { CheckCircle2, KeyRound, Loader2, Mail } from "lucide-react";
 import { NialaLogo } from "@/components/brand/niala-logo";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const MIN_PASSWORD_LENGTH = 10;
-const errorText = (e: unknown) => (e instanceof Error && e.message ? e.message : "Une erreur est survenue. Réessayez.");
 
 function Frame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -45,7 +44,7 @@ export function ForgotPasswordView() {
       const r = await api.post<{ delivery: "email" | "team" }>("/api/auth/password/forgot", { email });
       setSent(r.delivery);
     } catch (err) {
-      setError(errorText(err));
+      setError(errText(err));
     } finally {
       setBusy(false);
     }
@@ -100,7 +99,7 @@ export function ResetPasswordView() {
       history.replaceState(null, "", window.location.pathname);
       setDone(true);
     } catch (err) {
-      setError(errorText(err));
+      setError(errText(err));
     } finally {
       setBusy(false);
     }

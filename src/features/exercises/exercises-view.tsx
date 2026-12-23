@@ -1,21 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback,useEffect,useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, ClipboardList, FileText, PenLine, Play, Plus } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { ClipboardList,FileText,PenLine,Play,Plus } from "lucide-react";
+import { api,errText } from "@/lib/client-api";
 import { SubjectIcon } from "@/components/subject-icon";
+import { PracticeTabs } from "@/components/tab-links";
 import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import { EXERCISE_ORIGIN_LABEL } from "@/server/domain/exercise-types";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SubjectTabs } from "@/features/subject-files/tabs";
-import { exercisesBase, fmtPoints, type ExerciseListItem } from "./types";
+import { SubjectHeader,type SubjectHead } from "@/features/subject-files/tabs";
+import { exercisesBase,fmtPoints,type ExerciseListItem } from "./types";
 import { useBackgroundRefresh } from "@/hooks/use-background-refresh";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 const FILTERS: { value: string; label: string }[] = [{ value: "all", label: "Tous" }, { value: "in_progress", label: "En cours" }, { value: "IMPORTED", label: "Sujets importés" }, { value: "FREE", label: "Génération libre" }, { value: "DOCUMENT", label: "Depuis un cours" }];
 
 /** Liste des exercices : d'une matière (onglet) ou de tous (page « Exercices »). */
@@ -25,7 +25,7 @@ export default function ExercisesView({ subjectId }: { subjectId?: string }) {
   // La liste déjà vue s'affiche aussitôt ; elle est actualisée en arrière-plan.
   const [items, setItems] = useState<ExerciseListItem[] | null>(() => qc.getQueryData<ExerciseListItem[]>(key) ?? null);
   const [error, setError] = useState<{ message: string; status?: number } | null>(null);
-  const [subject, setSubject] = useState<{ name: string; color: string; icon?: string | null } | null>(null);
+  const [subject, setSubject] = useState<SubjectHead | null>(null);
   const [filter, setFilter] = useState("all");
 
   const load = useCallback(async () => {
@@ -42,7 +42,7 @@ export default function ExercisesView({ subjectId }: { subjectId?: string }) {
 
   useEffect(() => {
     void load();
-    if (subjectId) api.get<{ subject: { name: string; color: string; icon?: string | null } }>(`/api/subjects/${subjectId}`).then((r) => setSubject(r.subject)).catch(() => undefined);
+    if (subjectId) api.get<{ subject: SubjectHead }>(`/api/subjects/${subjectId}`).then((r) => setSubject(r.subject)).catch(() => undefined);
   }, [subjectId, load]);
 
   const visible = items?.filter((e) => filter === "all" || (filter === "in_progress" ? !!e.inProgress : e.origin === filter));
@@ -52,20 +52,10 @@ export default function ExercisesView({ subjectId }: { subjectId?: string }) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
       {subjectId ? (
-        <>
-          <nav aria-label="Fil d'Ariane" className="mb-1 flex items-center gap-1 text-sm text-muted-foreground">
-            <Link href={routes.subjects} className="hover:text-foreground">Mes matières</Link>
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-            <Link href={routes.subject(subjectId)} className="hover:text-foreground">{subject?.name ?? "…"}</Link>
-          </nav>
-          <h1 className="typo-h1 mb-5 flex items-center gap-3">
-            {subject && <SubjectIcon icon={subject.icon} name={subject.name} color={subject.color} />}
-            {subject?.name ?? <Skeleton className="h-8 w-48" />}
-          </h1>
-          <SubjectTabs subjectId={subjectId} active="exercises" />
-        </>
+        <SubjectHeader subjectId={subjectId} subject={subject} active="exercises" />
       ) : (
         <>
+          <PracticeTabs active="exercises" />
           <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="typo-h1">Exercices</h1>

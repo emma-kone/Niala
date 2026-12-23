@@ -27,7 +27,6 @@ export const listQuerySchema = z.object({
   dir: z.enum(["asc", "desc"]).default("desc"),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 });
-export type UserListQuery = z.infer<typeof listQuerySchema>;
 
 export interface UserRow {
   id: string;

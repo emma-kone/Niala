@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Box, Loader2, Plus, Square, Workflow } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
+import { LabTabs } from "@/components/tab-links";
 import { routes } from "@/config/routes";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +19,6 @@ import { LabListSkeleton } from "@/features/labs/lab-skeletons";
 import type { LabListItem } from "@/features/labs/types";
 import { diagramUiKey, LAST_DIAGRAM_KEY } from "./storage-keys";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 const KINDS = [
   { id: "mcd" as const, label: "MCD (Merise)", text: "Entités, associations, identifiants et cardinalités. Le MLD est déduit automatiquement.", icon: Square },
   { id: "uml" as const, label: "Diagramme de classes UML", text: "Classes, attributs, opérations, héritage, composition, agrégation et multiplicités.", icon: Box },
@@ -85,6 +85,7 @@ export default function DiagramHome() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+      <LabTabs active="DIAGRAM" />
       <h1 className="typo-h1 flex items-center gap-2"><Workflow className="h-6 w-6" aria-hidden /> Laboratoire de diagrammes</h1>
       <p className="typo-subtitle mt-1">Construisez vos MCD et vos diagrammes de classes UML, placez les cardinalités, importez le sujet de l&apos;exercice et travaillez avec l&apos;assistant IA, qui voit votre diagramme et peut le modifier avec vous.</p>
 

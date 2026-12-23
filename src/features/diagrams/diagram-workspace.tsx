@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ChevronRight, CircleDot, Download, FileUp, Loader2, Maximize, Maximize2, Minimize2, MousePointer2, PanelRightClose, PanelRightOpen, Redo2, Spline, Square, StickyNote, Table2, Trash2, Undo2, ZoomIn, ZoomOut, Box } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import { DIAGRAM_KINDS, diagramWarnings, mcdToMld, parseDiagram, type Diagram, type DiagramKind, type DiagramLink, type DiagramNode } from "@/server/domain/diagram";
@@ -28,7 +28,6 @@ import { diagramChatKey, diagramUiKey, LAST_DIAGRAM_KEY } from "./storage-keys";
 // L'état de l'écran (cadrage, onglet, panneau, sélection, modifications non enregistrées) est gardé : en revenant
 // au module après en avoir visité un autre, l'étudiant retrouve son diagramme tel qu'il l'a laissé.
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 const HISTORY_MAX = 80;
 const uiKey = diagramUiKey;
 
@@ -178,9 +177,7 @@ export default function DiagramWorkspace({ id }: { id: string }) {
     async (d: Diagram, keepalive = false) => {
       setSaved("saving");
       try {
-        const body = JSON.stringify({ diagram: clean(d) });
-        if (keepalive) await fetch(`/api/labs/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body, keepalive: true });
-        else await api.patch(`/api/labs/${id}`, { diagram: clean(d) });
+        await api.request("PATCH", `/api/labs/${id}`, { diagram: clean(d) }, keepalive);
         if (diagramRef.current === d) dirty.current = false;
         setSaved("saved");
       } catch {
@@ -199,8 +196,7 @@ export default function DiagramWorkspace({ id }: { id: string }) {
     async (text: string, keepalive = false) => {
       setSubjectSaved("saving");
       try {
-        if (keepalive) await fetch(`/api/labs/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ statement: text }), keepalive: true });
-        else await api.patch(`/api/labs/${id}`, { statement: text });
+        await api.request("PATCH", `/api/labs/${id}`, { statement: text }, keepalive);
         subjectDirty.current = false;
         setSubjectSaved("saved");
       } catch {

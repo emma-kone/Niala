@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { SubjectIcon } from "@/components/subject-icon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -11,12 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CATEGORY_LABEL } from "@/features/labs/types";
+import { PracticeTabs } from "@/components/tab-links";
 import { cn } from "@/lib/utils";
 import { evidenceLabel, pct, type ConceptDetail, type ProgressConcept, type ProgressData } from "./types";
 import { useCachedState } from "@/hooks/use-cached-state";
 import { useBackgroundRefresh } from "@/hooks/use-background-refresh";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 const BAND_CLASS: Record<ProgressConcept["band"], string> = {
   unknown: "text-muted-foreground",
   fragile: "text-red-700 dark:text-red-400",
@@ -87,6 +87,7 @@ export default function ProgressView() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+      <PracticeTabs active="progress" />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="typo-h1 mr-auto">Progression</h1>
         <Button variant="outline" size="sm" className="gap-2" onClick={() => void recompute()} disabled={busy}>

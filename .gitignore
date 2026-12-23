@@ -54,3 +54,6 @@ node_modules
 # banc de mesure (scripts/perf)
 /.pglite-perf/
 /.next-perf/
+
+# graphe du code (skill graphify)
+/graphify-out/

@@ -8,6 +8,7 @@ import { ArrowLeft, CalendarPlus, ClipboardList, Info, ListTree, Loader2, Messag
 import { api } from "@/lib/client-api";
 import { forgetModuleView } from "@/lib/module-memory";
 import { routes } from "@/config/routes";
+import { FEATURES } from "@/config/features";
 import { planHref } from "@/features/agenda/types";
 import { useModuleToolbar } from "@/components/layout/floating-toolbar";
 import { Badge } from "@/components/ui/badge";
@@ -60,13 +61,7 @@ function useReadingSaver(docId: string) {
     const page = pending.current;
     if (page == null) return;
     pending.current = null;
-    void fetch(`/api/files/${docId}/reading`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ page }),
-      credentials: "same-origin",
-      keepalive: true,
-    }).catch(() => undefined);
+    void api.request("PUT", `/api/files/${docId}/reading`, { page }, true).catch(() => undefined);
   }, [docId]);
 
   useEffect(() => {
@@ -437,11 +432,13 @@ export default function ReaderView({ subjectId, docId }: { subjectId: string; do
             {status.label}
           </Badge>
         )}
-        <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5" data-hint="Planifier la révision de ce document" data-hint-action="Ajouter à l'agenda">
-          <Link href={planHref({ title: `Réviser ${doc?.name ?? "ce document"}`, type: "REVISION", subjectId, documentId: docId })} aria-label="Planifier une révision">
-            <CalendarPlus className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Planifier</span>
-          </Link>
-        </Button>
+        {FEATURES.agenda && (
+          <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5" data-hint="Planifier la révision de ce document" data-hint-action="Ajouter à l'agenda">
+            <Link href={planHref({ title: `Réviser ${doc?.name ?? "ce document"}`, type: "REVISION", subjectId, documentId: docId })} aria-label="Planifier une révision">
+              <CalendarPlus className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Planifier</span>
+            </Link>
+          </Button>
+        )}
         <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5">
           <Link href={`${routes.subject(subjectId)}/exercices/nouveau?document=${docId}`}>
             <ClipboardList className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Créer un exercice</span>

@@ -84,7 +84,7 @@ export class GoogleSignInError extends Error {
   }
 }
 
-const hasPassword = (hash: string) => hash.startsWith("scrypt$");
+export const hasPassword = (hash: string) => hash.startsWith("scrypt$");
 
 /**
  * Connecte ou crée le compte associé à un profil Google vérifié.

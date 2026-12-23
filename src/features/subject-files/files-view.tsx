@@ -26,8 +26,9 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { SubjectIcon } from "@/components/subject-icon";
+import { FEATURES } from "@/config/features";
 import { planHref } from "@/features/agenda/types";
 import { routes } from "@/config/routes";
 import { useToast } from "@/hooks/use-toast";
@@ -62,7 +63,14 @@ type Sort = "name" | "date" | "size" | "type";
 type Entry = { kind: "folder"; item: FolderDto } | { kind: "doc"; item: DocumentDto };
 const ACCEPT = ".pdf,.docx,.pptx,.txt,.md";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
+const folderContent = (f: FolderDto) => (f.folderCount + f.documentCount === 0 ? "vide" : `${f.documentCount} fichier(s)${f.folderCount ? `, ${f.folderCount} dossier(s)` : ""}`);
+
+const TONE_CLASS: Record<string, string> = { ok: "border-emerald-300 text-emerald-700 dark:text-emerald-400", warn: "border-amber-300 text-amber-700 dark:text-amber-400", bad: "border-destructive/40 text-destructive" };
+
+function StatusBadge({ status, className }: { status: DocumentDto["status"]; className?: string }) {
+  const s = STATUS_LABEL[status];
+  return s ? <Badge variant="outline" className={cn("font-normal", TONE_CLASS[s.tone], className)}>{s.label}</Badge> : null;
+}
 
 export default function SubjectFilesView({ subjectId }: { subjectId: string }) {
   const router = useRouter();
@@ -249,6 +257,79 @@ export default function SubjectFilesView({ subjectId }: { subjectId: string }) {
     );
   }
 
+  /** Case à cocher et menu d'un fichier ou d'un dossier : les mêmes en grille et en liste. */
+  const checkbox = (e: Entry) => (
+    <Checkbox
+      aria-label={`Sélectionner ${e.item.name}`}
+      checked={selected.has(keyOf(e))}
+      onCheckedChange={(v) =>
+        setSelected((prev) => {
+          const n = new Set(prev);
+          if (v === true) n.add(keyOf(e));
+          else n.delete(keyOf(e));
+          return n;
+        })
+      }
+    />
+  );
+  const actions = (e: Entry) => {
+    const d = e.kind === "doc" ? e.item : null;
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label={`Actions pour ${e.item.name}`}>
+            <MoreVertical className="h-4 w-4" aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {d && (
+            <>
+              <DropdownMenuItem asChild>
+                <Link href={`${routes.subject(subjectId)}/documents/${d.id}`}>
+                  <FileText className="mr-2 h-4 w-4" aria-hidden /> Lire
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled={d.originalMissing} asChild={!d.originalMissing}>
+                {d.originalMissing ? (
+                  <span><ExternalLink className="mr-2 h-4 w-4" aria-hidden /> Original indisponible</span>
+                ) : (
+                  <a href={`/api/files/${d.id}/content`} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="mr-2 h-4 w-4" aria-hidden /> Ouvrir l&apos;original
+                  </a>
+                )}
+              </DropdownMenuItem>
+              {!d.originalMissing && (
+                <DropdownMenuItem asChild>
+                  <a href={`/api/files/${d.id}/content?download=1`}>
+                    <Download className="mr-2 h-4 w-4" aria-hidden /> Télécharger
+                  </a>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem asChild disabled={d.status === "FAILED" || d.status === "UNSUPPORTED" || d.status === "PENDING"}>
+                <Link href={`${routes.subject(subjectId)}/exercices/nouveau?document=${d.id}`}>
+                  <ClipboardList className="mr-2 h-4 w-4" aria-hidden /> Créer un exercice
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void openDetails(d.id)}>
+                <Info className="mr-2 h-4 w-4" aria-hidden /> Propriétés
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          <DropdownMenuItem onSelect={() => setRenaming(e)}>
+            <Pencil className="mr-2 h-4 w-4" aria-hidden /> Renommer
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setMoving([e])}>
+            <FolderInput className="mr-2 h-4 w-4" aria-hidden /> Déplacer…
+          </DropdownMenuItem>
+          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleting([e])}>
+            <Trash2 className="mr-2 h-4 w-4" aria-hidden /> Supprimer
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+
   return (
     <div
       className="relative mx-auto w-full max-w-6xl px-4 py-6 sm:px-6"
@@ -299,9 +380,11 @@ export default function SubjectFilesView({ subjectId }: { subjectId: string }) {
           {data?.path.length ? data.path[data.path.length - 1].name : (data?.subject.name ?? <Skeleton className="h-8 w-48" />)}
         </h1>
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" className="gap-2" disabled={!data}>
-            <a href={planHref({ subjectId: data?.subject.id })}><CalendarPlus className="h-4 w-4" aria-hidden /> Tâche</a>
-          </Button>
+          {FEATURES.agenda && (
+            <Button asChild variant="outline" className="gap-2" disabled={!data}>
+              <a href={planHref({ subjectId: data?.subject.id })}><CalendarPlus className="h-4 w-4" aria-hidden /> Tâche</a>
+            </Button>
+          )}
           <Button variant="outline" className="gap-2" onClick={() => setNewFolder(true)} disabled={!data}>
             <FolderPlus className="h-4 w-4" aria-hidden /> Nouveau dossier
           </Button>
@@ -477,13 +560,12 @@ export default function SubjectFilesView({ subjectId }: { subjectId: string }) {
                 const isFolder = e.kind === "folder";
                 const d = e.kind === "doc" ? e.item : null;
                 const f = e.kind === "folder" ? e.item : null;
-                const status = d ? STATUS_LABEL[d.status] : null;
                 const body = (
                   <>
                     {isFolder ? <Folder className="h-9 w-9 text-amber-500" aria-hidden /> : <FileText className="h-9 w-9 text-muted-foreground" aria-hidden />}
                     <span className="mt-3 block line-clamp-2 break-words text-sm font-medium">{e.item.name}</span>
                     <span className="typo-meta mt-1 block truncate">
-                      {isFolder ? (f!.folderCount + f!.documentCount === 0 ? "vide" : `${f!.documentCount} fichier(s)${f!.folderCount ? `, ${f!.folderCount} dossier(s)` : ""}`) : `${d!.kind.toUpperCase()} · ${formatSize(d!.size)}`}
+                      {isFolder ? folderContent(f!) : `${d!.kind.toUpperCase()} · ${formatSize(d!.size)}`}
                     </span>
                     {data.searching && (isFolder ? f!.path : d!.folderPath) && <span className="typo-meta block truncate">{isFolder ? f!.path : d!.folderPath}</span>}
                   </>
@@ -491,83 +573,15 @@ export default function SubjectFilesView({ subjectId }: { subjectId: string }) {
                 return (
                   <li key={key} className={cn("group relative rounded-xl border bg-card p-4 transition-shadow hover:shadow-md", selected.has(key) && "bg-primary/5 ring-1 ring-primary/40")}>
                     <div className="absolute left-2.5 top-2.5 z-10">
-                      <Checkbox
-                    aria-label={`Sélectionner ${e.item.name}`}
-                    checked={selected.has(key)}
-                    onCheckedChange={(v) =>
-                      setSelected((prev) => {
-                        const n = new Set(prev);
-                        if (v === true) n.add(key);
-                        else n.delete(key);
-                        return n;
-                      })
-                    }
-                  />
+                      {checkbox(e)}
                     </div>
-                    <div className="absolute right-1.5 top-1.5 z-10">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label={`Actions pour ${e.item.name}`}>
-                        <MoreVertical className="h-4 w-4" aria-hidden />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {d && (
-                        <>
-                          <DropdownMenuItem asChild>
-                            <Link href={`${routes.subject(subjectId)}/documents/${d.id}`}>
-                              <FileText className="mr-2 h-4 w-4" aria-hidden /> Lire
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem disabled={d.originalMissing} asChild={!d.originalMissing}>
-                            {d.originalMissing ? (
-                              <span><ExternalLink className="mr-2 h-4 w-4" aria-hidden /> Original indisponible</span>
-                            ) : (
-                              <a href={`/api/files/${d.id}/content`} target="_blank" rel="noopener noreferrer">
-                                <ExternalLink className="mr-2 h-4 w-4" aria-hidden /> Ouvrir l&apos;original
-                              </a>
-                            )}
-                          </DropdownMenuItem>
-                          {!d.originalMissing && (
-                            <DropdownMenuItem asChild>
-                              <a href={`/api/files/${d.id}/content?download=1`}>
-                                <Download className="mr-2 h-4 w-4" aria-hidden /> Télécharger
-                              </a>
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem asChild disabled={d.status === "FAILED" || d.status === "UNSUPPORTED" || d.status === "PENDING"}>
-                            <Link href={`${routes.subject(subjectId)}/exercices/nouveau?document=${d.id}`}>
-                              <ClipboardList className="mr-2 h-4 w-4" aria-hidden /> Créer un exercice
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => void openDetails(d.id)}>
-                            <Info className="mr-2 h-4 w-4" aria-hidden /> Propriétés
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                        </>
-                      )}
-                      <DropdownMenuItem onSelect={() => setRenaming(e)}>
-                        <Pencil className="mr-2 h-4 w-4" aria-hidden /> Renommer
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setMoving([e])}>
-                        <FolderInput className="mr-2 h-4 w-4" aria-hidden /> Déplacer…
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleting([e])}>
-                        <Trash2 className="mr-2 h-4 w-4" aria-hidden /> Supprimer
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                    </div>
+                    <div className="absolute right-1.5 top-1.5 z-10">{actions(e)}</div>
                     {isFolder ? (
                       <button onClick={() => goTo(f!.id)} className="block w-full pt-5 text-left">{body}</button>
                     ) : (
                       <Link href={`${routes.subject(subjectId)}/documents/${d!.id}`} className="block w-full pt-5 text-left">{body}</Link>
                     )}
-                    {status && (
-                      <Badge variant="outline" className={cn("mt-2 font-normal", status.tone === "ok" && "border-emerald-300 text-emerald-700 dark:text-emerald-400", status.tone === "warn" && "border-amber-300 text-amber-700 dark:text-amber-400", status.tone === "bad" && "border-destructive/40 text-destructive")}>
-                        {status.label}
-                      </Badge>
-                    )}
+                    {d && <StatusBadge status={d.status} className="mt-2" />}
                   </li>
                 );
               })}
@@ -593,29 +607,15 @@ export default function SubjectFilesView({ subjectId }: { subjectId: string }) {
               const isFolder = e.kind === "folder";
               const d = e.kind === "doc" ? e.item : null;
               const f = e.kind === "folder" ? e.item : null;
-              const status = d ? STATUS_LABEL[d.status] : null;
               return (
                 <div key={key} role="row" className={cn("flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0 hover:bg-muted/40", selected.has(key) && "bg-primary/5")}>
-                  <Checkbox
-                    aria-label={`Sélectionner ${e.item.name}`}
-                    checked={selected.has(key)}
-                    onCheckedChange={(v) =>
-                      setSelected((prev) => {
-                        const n = new Set(prev);
-                        if (v === true) n.add(key);
-                        else n.delete(key);
-                        return n;
-                      })
-                    }
-                  />
+                  {checkbox(e)}
                   <div className="min-w-0 flex-1">
                     {isFolder ? (
                       <button onClick={() => goTo(f!.id)} className="flex w-full min-w-0 items-center gap-2.5 text-left">
                         <Folder className="h-5 w-5 shrink-0 text-amber-500" aria-hidden />
                         <span className="truncate font-medium">{f!.name}</span>
-                        <span className="typo-meta hidden shrink-0 sm:inline">
-                          {f!.folderCount + f!.documentCount === 0 ? "vide" : `${f!.documentCount} fichier(s)${f!.folderCount ? `, ${f!.folderCount} dossier(s)` : ""}`}
-                        </span>
+                        <span className="typo-meta hidden shrink-0 sm:inline">{folderContent(f!)}</span>
                       </button>
                     ) : (
                       <Link href={`${routes.subject(subjectId)}/documents/${d!.id}`} className="flex w-full min-w-0 items-center gap-2.5 text-left">
@@ -631,73 +631,8 @@ export default function SubjectFilesView({ subjectId }: { subjectId: string }) {
                   <span className="hidden w-16 text-xs uppercase text-muted-foreground sm:block">{d?.kind ?? ""}</span>
                   <span className="hidden w-20 text-right text-xs text-muted-foreground sm:block">{d ? formatSize(d.size) : ""}</span>
                   <span className="hidden w-28 text-xs text-muted-foreground sm:block">{d ? formatDate(d.createdAt) : formatDate(f!.updatedAt)}</span>
-                  <span className="hidden w-24 sm:block">
-                    {status && (
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          "font-normal",
-                          status.tone === "ok" && "border-emerald-300 text-emerald-700 dark:text-emerald-400",
-                          status.tone === "warn" && "border-amber-300 text-amber-700 dark:text-amber-400",
-                          status.tone === "bad" && "border-destructive/40 text-destructive"
-                        )}
-                      >
-                        {status.label}
-                      </Badge>
-                    )}
-                  </span>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label={`Actions pour ${e.item.name}`}>
-                        <MoreVertical className="h-4 w-4" aria-hidden />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {d && (
-                        <>
-                          <DropdownMenuItem asChild>
-                            <Link href={`${routes.subject(subjectId)}/documents/${d.id}`}>
-                              <FileText className="mr-2 h-4 w-4" aria-hidden /> Lire
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem disabled={d.originalMissing} asChild={!d.originalMissing}>
-                            {d.originalMissing ? (
-                              <span><ExternalLink className="mr-2 h-4 w-4" aria-hidden /> Original indisponible</span>
-                            ) : (
-                              <a href={`/api/files/${d.id}/content`} target="_blank" rel="noopener noreferrer">
-                                <ExternalLink className="mr-2 h-4 w-4" aria-hidden /> Ouvrir l&apos;original
-                              </a>
-                            )}
-                          </DropdownMenuItem>
-                          {!d.originalMissing && (
-                            <DropdownMenuItem asChild>
-                              <a href={`/api/files/${d.id}/content?download=1`}>
-                                <Download className="mr-2 h-4 w-4" aria-hidden /> Télécharger
-                              </a>
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem asChild disabled={d.status === "FAILED" || d.status === "UNSUPPORTED" || d.status === "PENDING"}>
-                            <Link href={`${routes.subject(subjectId)}/exercices/nouveau?document=${d.id}`}>
-                              <ClipboardList className="mr-2 h-4 w-4" aria-hidden /> Créer un exercice
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => void openDetails(d.id)}>
-                            <Info className="mr-2 h-4 w-4" aria-hidden /> Propriétés
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                        </>
-                      )}
-                      <DropdownMenuItem onSelect={() => setRenaming(e)}>
-                        <Pencil className="mr-2 h-4 w-4" aria-hidden /> Renommer
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setMoving([e])}>
-                        <FolderInput className="mr-2 h-4 w-4" aria-hidden /> Déplacer…
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDeleting([e])}>
-                        <Trash2 className="mr-2 h-4 w-4" aria-hidden /> Supprimer
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <span className="hidden w-24 sm:block">{d && <StatusBadge status={d.status} />}</span>
+                  {actions(e)}
                 </div>
               );
             })}

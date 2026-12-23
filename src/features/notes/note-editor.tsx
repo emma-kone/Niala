@@ -191,7 +191,7 @@ function EditorInner({ noteId, subjectId, compact, leading, onOpenLink, onSaved,
       const body: Record<string, unknown> = { revision: revision.current };
       if (dirty.current.title) body.title = titleRef.current;
       if (dirty.current.content && editorRef.current) body.content = editorRef.current.getJSON();
-      void fetch(`/api/notes/${noteId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true, credentials: "same-origin" }).catch(() => undefined);
+      void api.request("PATCH", `/api/notes/${noteId}`, body, true).catch(() => undefined);
       dirty.current = { title: false, content: false };
     };
     window.addEventListener("pagehide", onHide);

@@ -1,12 +1,12 @@
 // Tests d'intégration : génération (un seul document, citations vérifiées, barème exact), tentatives
 // (version figée, reprise, correction, injection), isolation. Le fournisseur IA est un FAUX de test.
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync,readFileSync,rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll,beforeAll,beforeEach,describe,expect,it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
-import type { AiProvider, CompletionRequest } from "@/server/ai/provider";
+import type { AiProvider,CompletionRequest } from "@/server/ai/provider";
 import { foldText } from "@/server/ai/guard";
 
 type Db = typeof import("@/lib/db").db;

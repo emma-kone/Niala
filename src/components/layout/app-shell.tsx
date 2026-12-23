@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { api } from "@/lib/client-api";
 import { STREAK_KEY } from "@/features/streak/use-streak";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/config/features";
 import { routes } from "@/config/routes";
 import { forgetModuleView, rememberModuleView } from "@/lib/module-memory";
 import { useAppStore } from "@/store/app-store";
@@ -64,7 +65,7 @@ function Shell({ children, initial }: { children: React.ReactNode; initial: Sess
   const setAuthenticated = useAppStore((s) => s.setAuthenticated);
   const { syncTheme } = useTheme();
   const { settings } = useSettings();
-  useCourseReminders(settings?.notifyActivities ?? false);
+  useCourseReminders(FEATURES.agenda && (settings?.notifyActivities ?? false));
   useRevisionReminder(settings?.notifyRevision ?? false);
 
   useEffect(() => {
@@ -83,8 +84,8 @@ function Shell({ children, initial }: { children: React.ReactNode; initial: Sess
       <div className="flex h-dvh overflow-hidden bg-[var(--shell)]">
         <ContextHintLayer />
         <StudentTracking />
-        <ProductTour tourId={STUDENT_TOUR_ID} version={1} userKey={user?.id ?? "anonyme"} steps={STUDENT_TOUR} />
-        <AgentLauncher />
+        {FEATURES.studentTour && <ProductTour tourId={STUDENT_TOUR_ID} version={1} userKey={user?.id ?? "anonyme"} steps={STUDENT_TOUR} />}
+        {FEATURES.clay && <AgentLauncher />}
         <ProfileRequiredModal user={user} />
         <SidebarNav user={user} onLogout={logout} />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:py-3 lg:pr-3">

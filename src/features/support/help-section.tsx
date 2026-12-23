@@ -1,22 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Loader2, Paperclip, X } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { useEffect,useRef,useState } from "react";
+import { useQuery,useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2,Loader2,Paperclip,X } from "lucide-react";
+import { api,errText } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
 import { notify } from "@/components/notifications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { MODULES, REQUEST_STATUSES, REQUEST_TYPES, CLOSED_STATUSES, type RequestStatus } from "@/server/analytics/definitions";
+import { MODULES,REQUEST_STATUSES,REQUEST_TYPES,CLOSED_STATUSES,type RequestStatus } from "@/server/analytics/definitions";
 
 // Module Suggestions : dépôt d'une demande, suivi (« Mes demandes »), réponses reçues de l'équipe et notifications, chacun
 // dans son onglet. Ce contenu ne figure plus dans les Paramètres.
 // L'adresse e-mail n'est jamais redemandée : la demande est rattachée au compte connecté.
 
-import { NOTIFICATIONS_KEY, REPLIES_KEY, REQUESTS_KEY, fetchNotifications, fetchReplies, fetchRequest, fetchRequests, requestKey, type MyRequest } from "./support-data";
+import { NOTIFICATIONS_KEY,REPLIES_KEY,REQUESTS_KEY,fetchNotifications,fetchReplies,fetchRequest,fetchRequests,requestKey } from "./support-data";
 
 export { NOTIFICATIONS_KEY, REPLIES_KEY, REQUESTS_KEY };
 
@@ -24,7 +24,6 @@ const MAX_FILES = 3;
 const MAX_BYTES = 5 * 1024 * 1024;
 const select = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 const fmt = (iso: string) => new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
-const errorText = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 
 const STATUS_STYLE: Record<string, string> = {
   RECEIVED: "bg-sky-500/15 text-sky-800 dark:text-sky-300",
@@ -79,7 +78,7 @@ function RequestForm({ onSent }: { onSent: (reference: string, id: string) => vo
       setType(""); setSubject(""); setDescription(""); setModule(""); setUrgency(""); setFiles([]);
       onSent(r.reference, r.id);
     } catch (err) {
-      setProblem(errorText(err, "Envoi impossible. Réessayez dans un instant."));
+      setProblem(errText(err, "Envoi impossible. Réessayez dans un instant."));
     } finally {
       setBusy(false);
     }
@@ -152,7 +151,7 @@ function RequestDetail({ id, onChanged }: { id: string; onChanged: () => void })
   const [busy, setBusy] = useState(false);
 
   if (isLoading) return <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Chargement…</div>;
-  if (error || !data) return <p role="alert" className="py-3 text-sm text-destructive">{errorText(error, "Demande introuvable.")}</p>;
+  if (error || !data) return <p role="alert" className="py-3 text-sm text-destructive">{errText(error, "Demande introuvable.")}</p>;
   const closed = CLOSED_STATUSES.includes(data.status as RequestStatus);
 
   async function send(e: React.FormEvent) {
@@ -165,7 +164,7 @@ function RequestDetail({ id, onChanged }: { id: string; onChanged: () => void })
       onChanged();
       notify({ title: "Message envoyé", variant: "success", durationMs: 2500 });
     } catch (err) {
-      notify({ title: "Envoi impossible", description: errorText(err, ""), variant: "error" });
+      notify({ title: "Envoi impossible", description: errText(err, ""), variant: "error" });
     } finally {
       setBusy(false);
     }
@@ -201,7 +200,7 @@ function MyRequests({ openId, setOpenId, filter }: { openId: string | null; setO
   const qc = useQueryClient();
   const { data, isLoading, error } = useQuery({ queryKey: REQUESTS_KEY, queryFn: fetchRequests });
   if (isLoading) return <div className="space-y-2 py-3.5">{[0, 1].map((i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-muted" aria-hidden />)}</div>;
-  if (error) return <p role="alert" className="py-3.5 text-sm text-destructive">{errorText(error, "Impossible de charger vos demandes.")}</p>;
+  if (error) return <p role="alert" className="py-3.5 text-sm text-destructive">{errText(error, "Impossible de charger vos demandes.")}</p>;
   if (!data?.length) return <p className="typo-meta py-3.5">Vous n&apos;avez pas encore envoyé de demande.</p>;
   const shown = data.filter((r) => filter === "all" || (filter === "closed") === CLOSED_STATUSES.includes(r.status as RequestStatus));
   if (!shown.length) return <p className="typo-meta py-3.5">{filter === "open" ? "Aucune demande en cours." : "Aucune demande clôturée."}</p>;
@@ -255,7 +254,7 @@ function Inbox({ onOpenRequest }: { onOpenRequest: (id: string) => void }) {
 function Replies({ unreadIds, onOpenRequest }: { unreadIds: Set<string>; onOpenRequest: (id: string) => void }) {
   const { data, isLoading, error } = useQuery({ queryKey: REPLIES_KEY, queryFn: fetchReplies });
   if (isLoading) return <div className="space-y-2 py-3.5">{[0, 1].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-muted" aria-hidden />)}</div>;
-  if (error) return <p role="alert" className="py-3.5 text-sm text-destructive">{errorText(error, "Impossible de charger les réponses.")}</p>;
+  if (error) return <p role="alert" className="py-3.5 text-sm text-destructive">{errText(error, "Impossible de charger les réponses.")}</p>;
   if (!data?.length) return <p className="typo-meta py-3.5">Aucune réponse pour l&apos;instant. Dès que l&apos;équipe répond à l&apos;une de vos demandes, sa réponse apparaît ici.</p>;
   return (
     <ul className="space-y-2 py-3.5">

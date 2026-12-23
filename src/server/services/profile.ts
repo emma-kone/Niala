@@ -5,14 +5,13 @@ import { hashPassword, verifyPassword } from "@/lib/auth";
 import { db, dbAll } from "@/lib/db";
 import { avatarSchema, profileColumns, profileInputSchema } from "@/server/domain/profile";
 import { getStorage, withPreviewKeys } from "@/server/storage";
-import { MIN_PASSWORD_LENGTH } from "./accounts";
+import { MIN_PASSWORD_LENGTH, hasPassword } from "./accounts";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Profil et compte de l'utilisateur connecté : chaque fonction reçoit l'identifiant de la session,
 // jamais un identifiant fourni par le client. Aucune donnée technique interne n'est renvoyée.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const hasPassword = (hash: string) => hash.startsWith("scrypt$");
 
 export async function getProfile(userId: string) {
   const [user, profile] = await Promise.all([

@@ -10,7 +10,8 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bell, BookOpenCheck, Loader2, LogOut, MonitorSmartphone, ShieldCheck, SlidersHorizontal, Trash2, UserRound, XCircle, type LucideIcon } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
+import { FEATURES } from "@/config/features";
 import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import { notify } from "@/components/notifications";
@@ -40,7 +41,6 @@ const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: "donnees", label: "Confidentialité et données", icon: ShieldCheck },
 ];
 
-const errorText = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 
 function Section({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
   return (
@@ -97,7 +97,7 @@ function EmailForm({ profile }: { profile: Profile }) {
       setOpen(false);
       setPassword("");
     } catch (err) {
-      setProblem(errorText(err, "Modification impossible."));
+      setProblem(errText(err, "Modification impossible."));
     } finally {
       setBusy(false);
     }
@@ -137,7 +137,7 @@ function PasswordForm({ profile }: { profile: Profile }) {
       setCurrent("");
       setNext("");
     } catch (err) {
-      setProblem(errorText(err, "Modification impossible."));
+      setProblem(errText(err, "Modification impossible."));
     } finally {
       setBusy(false);
     }
@@ -167,7 +167,7 @@ function AccountSection({ profile }: { profile: Profile | undefined }) {
       await api.del("/api/account/sessions");
       notify({ title: "Autres appareils déconnectés", description: "Cet appareil reste connecté.", variant: "success" });
     } catch (e) {
-      notify({ title: "Action impossible", description: errorText(e, ""), variant: "error" });
+      notify({ title: "Action impossible", description: errText(e, ""), variant: "error" });
     } finally {
       setBusy(false);
     }
@@ -222,7 +222,7 @@ function DeleteAccount({ profile }: { profile: Profile }) {
       await api.request("DELETE", "/api/account", withPassword ? { password: value } : { confirmEmail: value });
       window.location.replace(routes.login);
     } catch (err) {
-      setProblem(errorText(err, "Suppression impossible."));
+      setProblem(errText(err, "Suppression impossible."));
       setBusy(false);
     }
   }
@@ -272,7 +272,7 @@ export default function SettingsView() {
       await save(patch);
       notify({ title: "Préférence enregistrée", variant: "success", durationMs: 2500 });
     } catch (e) {
-      notify({ title: "Enregistrement impossible", description: errorText(e, ""), variant: "error" });
+      notify({ title: "Enregistrement impossible", description: errText(e, ""), variant: "error" });
     }
   }
 
@@ -284,7 +284,7 @@ export default function SettingsView() {
       notify({ title: "Préférence enregistrée", variant: "success", durationMs: 2500 });
     } catch (e) {
       setTheme(previous);
-      notify({ title: "Enregistrement impossible", description: errorText(e, ""), variant: "error" });
+      notify({ title: "Enregistrement impossible", description: errText(e, ""), variant: "error" });
     }
   }
 
@@ -306,7 +306,7 @@ export default function SettingsView() {
         <p className="typo-subtitle mt-1">Votre compte et vos préférences. Les réglages d&apos;un exercice ou de l&apos;agenda se trouvent dans ces modules.</p>
       </header>
       {error && !settings && (
-        <Alert variant="destructive" className="mt-4"><XCircle aria-hidden /><AlertTitle>Chargement impossible</AlertTitle><AlertDescription>{errorText(error, "Réessayez dans un instant.")}</AlertDescription></Alert>
+        <Alert variant="destructive" className="mt-4"><XCircle aria-hidden /><AlertTitle>Chargement impossible</AlertTitle><AlertDescription>{errText(error, "Réessayez dans un instant.")}</AlertDescription></Alert>
       )}
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Sections des paramètres" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-4 lg:flex-col lg:overflow-visible">
@@ -325,9 +325,11 @@ export default function SettingsView() {
           ) : (
             <>
               <Section id="preferences" title="Préférences générales" text="L'apparence de Niala.">
-                <Row title="Visite guidée" text="Revoir la présentation des modules de Niala.">
-                  <Button type="button" variant="outline" size="sm" onClick={() => startTour(STUDENT_TOUR_ID)}>Revoir la visite</Button>
-                </Row>
+                {FEATURES.studentTour && (
+                  <Row title="Visite guidée" text="Revoir la présentation des modules de Niala.">
+                    <Button type="button" variant="outline" size="sm" onClick={() => startTour(STUDENT_TOUR_ID)}>Revoir la visite</Button>
+                  </Row>
+                )}
                 <Row title="Thème" htmlFor="setting-theme">
                   <Choice id="setting-theme" value={theme} onChange={(v) => void changeTheme(v)} options={[{ value: "system", label: "Système" }, { value: "light", label: "Clair" }, { value: "dark", label: "Sombre" }]} />
                 </Row>

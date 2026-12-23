@@ -12,6 +12,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Message à afficher pour une erreur attrapée ; `fallback` quand elle n'en porte pas. */
+export const errText = (e: unknown, fallback = "Une erreur est survenue. Réessayez.") => (e instanceof Error && e.message ? e.message : fallback);
+
 /** Date de l'appareil (AAAA-MM-JJ) : le serveur s'en sert pour dater l'activité de la série de jours. */
 function localDate() {
   const d = new Date();
@@ -91,6 +94,6 @@ export const api = {
   put: <T>(url: string, body?: unknown) => request<T>(url, { method: "PUT", body: JSON.stringify(body ?? {}) }),
   patch: <T>(url: string, body?: unknown) => request<T>(url, { method: "PATCH", body: JSON.stringify(body ?? {}) }),
   del: <T>(url: string) => request<T>(url, { method: "DELETE" }),
-  /** Requête dont la méthode porte aussi un corps (suppression confirmée, par exemple). */
-  request: <T>(method: string, url: string, body?: unknown) => request<T>(url, { method, body: JSON.stringify(body ?? {}) }),
+  /** Requête dont la méthode porte aussi un corps (suppression confirmée, par exemple). `keepalive` : l'envoi survit à la fermeture de la page. */
+  request: <T>(method: string, url: string, body?: unknown, keepalive = false) => request<T>(url, { method, body: JSON.stringify(body ?? {}), keepalive }),
 };

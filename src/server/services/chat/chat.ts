@@ -353,8 +353,6 @@ function coverageText(docs: { doc: DocInfo; cov: Coverage }[]): string {
     .join("\n");
 }
 
-export type ChatLang = "fr";
-
 /** L'assistant répond dans la langue de l'étudiant : le français par défaut, ou celle de sa question. */
 function languageRule(): string {
   return "Réponds en français, ou dans la langue utilisée par l'étudiant dans son message (sauf demande contraire)";

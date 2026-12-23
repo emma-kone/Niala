@@ -5,8 +5,8 @@ import { Ellipsis, Loader2, MessageSquarePlus, Pencil, Search, Trash2, X } from 
 import { cn } from "@/lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { ConversationDto } from "./types";
+import { fold } from "@/server/domain/retrieval";
 
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function groupLabel(iso: string, now: Date) {
   const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

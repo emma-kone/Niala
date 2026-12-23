@@ -1,11 +1,10 @@
-import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { ApiHttpError } from "@/lib/api-helpers";
 import { db } from "@/lib/db";
 import { softDelete } from "@/lib/soft-delete";
-import { DEFAULT_PREFS, PRIORITIES, TASK_STATUSES, TASK_TYPES, effectiveStatus, isOpen, planStudySessions, type BusySlot, type PlannerPrefs, type StoredStatus } from "@/server/domain/academic";
-import { addDays, breakOverlap, findConflicts, isDate, overlaps, validateTimes, weekday } from "@/server/domain/schedule";
-import { loadBreaks, occurrencesBetween, ownedSchedule } from "./agenda";
+import { DEFAULT_PREFS,PRIORITIES,TASK_STATUSES,TASK_TYPES,effectiveStatus,isOpen,planStudySessions,type BusySlot,type PlannerPrefs,type StoredStatus } from "@/server/domain/academic";
+import { addDays,breakOverlap,findConflicts,isDate,overlaps,validateTimes,weekday } from "@/server/domain/schedule";
+import { loadBreaks,occurrencesBetween,ownedSchedule } from "./agenda";
 import { markActivity } from "@/server/services/progress/streak";
 
 // Tâches, séances de travail et préférences de l'agenda académique. Tout est filtré par propriétaire.

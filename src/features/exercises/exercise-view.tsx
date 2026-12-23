@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarPlus, ChevronRight, FileText, Loader2, Play, RotateCcw, Trash2 } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
+import { FEATURES } from "@/config/features";
 import { routes } from "@/config/routes";
 import { planHref } from "@/features/agenda/types";
 import { DIFFICULTY_LABEL, EXERCISE_ORIGIN_LABEL, MODE_META, TYPE_LABEL, type QuestionType } from "@/server/domain/exercise-types";
@@ -15,7 +16,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { exercisesBase, fmtPoints, type ExerciseDetail } from "./types";
 import { confirmAction } from "@/components/notifications";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 const STATUS = { IN_PROGRESS: "En cours", SUBMITTED: "En correction", GRADED: "Corrigée" } as const;
 
 export default function ExerciseView({ subjectId, exerciseId }: { subjectId: string | null; exerciseId: string }) {
@@ -93,9 +93,11 @@ export default function ExerciseView({ subjectId, exerciseId }: { subjectId: str
       </nav>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="typo-h1">{ex.title}</h1>
-        <Button asChild variant="outline" size="sm" className="gap-1.5">
-          <Link href={planHref({ title: ex.title, type: "EXERCICE", subjectId, exerciseId })}><CalendarPlus className="h-4 w-4" aria-hidden /> Planifier</Link>
-        </Button>
+        {FEATURES.agenda && (
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <Link href={planHref({ title: ex.title, type: "EXERCICE", subjectId, exerciseId })}><CalendarPlus className="h-4 w-4" aria-hidden /> Planifier</Link>
+          </Button>
+        )}
       </div>
       <p className="typo-subtitle mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span>{EXERCISE_ORIGIN_LABEL[ex.origin] ?? "Exercice"}</span>

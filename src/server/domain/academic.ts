@@ -5,7 +5,6 @@
 import { addDays, daysBetween, weekday } from "./schedule";
 
 export const TASK_TYPES = ["DEVOIR", "TD", "TP", "EXERCICE", "PROJET", "EXPOSE", "REVISION", "EXAMEN", "LECTURE", "AUTRE"] as const;
-export type TaskType = (typeof TASK_TYPES)[number];
 export const TASK_STATUSES = ["A_COMMENCER", "EN_COURS", "EN_ATTENTE", "TERMINE", "SOUMIS", "ANNULE"] as const;
 export type StoredStatus = (typeof TASK_STATUSES)[number];
 export type TaskStatus = StoredStatus | "EN_RETARD";

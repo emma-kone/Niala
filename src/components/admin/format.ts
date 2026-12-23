@@ -28,4 +28,3 @@ export function bucketLabel(iso: string, bucket: "hour" | "day" | "week" | "mont
   return new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", timeZone: "UTC" }).format(d);
 }
 
-export const labelOf = <T extends string>(map: Record<T, string>, key: string | null | undefined) => (key && key in map ? map[key as T] : (key ?? "—"));

@@ -26,7 +26,6 @@ export const audienceSchema = z.object({
 export type Audience = z.infer<typeof audienceSchema>;
 
 export const channelsSchema = z.object({ email: z.boolean().default(false), push: z.boolean().default(false) }).default({ email: false, push: false });
-export type Channels = z.infer<typeof channelsSchema>;
 
 export const announcementSchema = z.object({
   kind: z.enum(KIND_KEYS),

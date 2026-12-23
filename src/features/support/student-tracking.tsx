@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { NOTIFICATIONS_KEY, fetchNotifications, prefetchSuggestions } from "./support-data";
 import { notify } from "@/components/notifications";
+import { api } from "@/lib/client-api";
 
 // Suivi d'usage côté navigateur (balises légères, sans attente ni effet sur l'interface) et rappel des notifications de l'équipe.
 // Aucun contenu ni URL complète n'est transmis : seulement le module ouvert, ou la durée de chargement de la page.
@@ -33,7 +34,7 @@ function shouldAnnounce(): boolean {
 
 function beacon(body: Record<string, unknown>) {
   // keepalive : l'envoi survit à un changement de page ; les erreurs sont ignorées, la collecte ne gêne jamais l'étudiant.
-  fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin", keepalive: true }).catch(() => undefined);
+  api.request("POST", "/api/track", body, true).catch(() => undefined);
 }
 
 export function StudentTracking() {

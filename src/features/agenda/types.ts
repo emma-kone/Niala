@@ -134,4 +134,3 @@ export function planHref(p: { title?: string; type?: string; subjectId?: string 
 }
 
 export const courseHint = (o: OccurrenceDto) => [o.title, o.sessionType, `${formatMinutes(o.startMinutes)} – ${formatMinutes(o.endMinutes)}`, o.room ? `Salle ${o.room}` : null, o.teacher, o.code].filter(Boolean).join(" · ");
-export const taskHint = (t: TaskDto) => `${TASK_META[t.type]?.label ?? "Tâche"} · ${t.title} · Date limite : ${dueLabel(t)} · ${STATUS_LABEL[t.status]}`;

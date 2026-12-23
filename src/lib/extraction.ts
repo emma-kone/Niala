@@ -154,11 +154,6 @@ export async function extractContent(type: string, buffer: Buffer): Promise<Extr
 
 export const SUPPORTED_EXTENSIONS = ["pdf", "docx", "txt", "md", "pptx"] as const;
 
-export function detectExtension(filename: string): string | null {
-  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
-  return (SUPPORTED_EXTENSIONS as readonly string[]).includes(ext) ? ext : null;
-}
-
 /** Découpage en morceaux pour le RAG (fenêtres avec chevauchement). */
 export function chunkText(text: string, maxChars = 1200, overlap = 150): { section?: string; content: string }[] {
   const chunks: { section?: string; content: string }[] = [];

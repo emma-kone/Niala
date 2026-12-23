@@ -4,6 +4,7 @@ import { memo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarPlus, Check, Copy, CornerDownRight, NotebookPen, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/config/features";
 import { planHref } from "@/features/agenda/types";
 import { ChatMarkdown } from "./chat-markdown";
 import { ConsultedNotice, SourceList } from "./chat-sources";
@@ -108,9 +109,11 @@ export const AssistantMessage = memo(function AssistantMessage({ m, large, isLas
               <CornerDownRight className="h-3.5 w-3.5" aria-hidden /> Question complémentaire
             </ActionButton>
           )}
-          <a href={planHref({ title: agendaTitle(m.content), type: "AUTRE" })} data-hint="Créer une tâche à partir de cette réponse" aria-label="Ajouter à l'agenda" className="inline-flex h-7 items-center rounded-lg px-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-            <CalendarPlus className="h-3.5 w-3.5" aria-hidden />
-          </a>
+          {FEATURES.agenda && (
+            <a href={planHref({ title: agendaTitle(m.content), type: "AUTRE" })} data-hint="Créer une tâche à partir de cette réponse" aria-label="Ajouter à l'agenda" className="inline-flex h-7 items-center rounded-lg px-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+              <CalendarPlus className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          )}
         </div>
       </div>
     </div>

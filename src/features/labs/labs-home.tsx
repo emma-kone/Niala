@@ -4,19 +4,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Database, FileUp, Loader2, Plus, Terminal } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LabListSkeleton } from "./lab-skeletons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LabTabs } from "@/components/tab-links";
 import { routes } from "@/config/routes";
 import type { LabKind, LabListItem } from "./types";
 import { confirmAction } from "@/components/notifications";
 import { useCachedState } from "@/hooks/use-cached-state";
 import { useBackgroundRefresh } from "@/hooks/use-background-refresh";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 /** Langages exécutables : ils servent aussi à l'extraction d'énoncés depuis un document (tests validés par exécution). */
 const RUN_LANGS = [
   { id: "python", label: "Python 3" },
@@ -128,6 +128,7 @@ export default function LabsHome({ kind }: { kind: LabKind }) {
   const Icon = kind === "SQL" ? Database : Terminal;
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+      <LabTabs active={kind} />
       <h1 className="typo-h1 flex items-center gap-2"><Icon className="h-6 w-6" aria-hidden /> {kind === "SQL" ? "Laboratoire SQL" : "Éditeur de code"}</h1>
       <p className="typo-subtitle mt-1">
         {kind === "SQL"

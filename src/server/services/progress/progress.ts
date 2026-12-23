@@ -229,8 +229,15 @@ async function activityHref(userId: string, a: { type: string; refType: string |
 /** Horizon de recherche du prochain cours quand la journée présentée n'en a plus (vacances courtes comprises). */
 const NEXT_COURSE_HORIZON_DAYS = 21;
 
+interface CourseWindow {
+  courses: CourseToday[];
+  schedule: ScheduleStatus;
+  breaks: { label: string; startMinutes: number; endMinutes: number; weekday: number | null }[];
+}
+const NO_COURSES: CourseWindow = { courses: [], schedule: "empty", breaks: [] };
+
 /** Agenda indisponible : le tableau de bord reste utilisable et le signale, au lieu d'annoncer une journée sans cours. */
-async function courseWindow(userId: string, from: string, to: string): Promise<{ courses: CourseToday[]; schedule: ScheduleStatus; breaks: { label: string; startMinutes: number; endMinutes: number; weekday: number | null }[] }> {
+async function courseWindow(userId: string, from: string, to: string): Promise<CourseWindow> {
   try {
     // Les pauses et le nombre de cours viennent de la même lecture que les séances (auparavant : deux lectures de plus,
     // chacune précédée d'une relecture de l'emploi du temps suivi).
@@ -264,11 +271,12 @@ async function agendaOverview(userId: string, clock: { date: string; minutes: nu
   }
 }
 
-export async function dashboard(userId: string, clock: { date: string; minutes: number }) {
+/** `withAgenda: false` : cours et tâches ne sont ni lus ni mis en avant (module masqué). */
+export async function dashboard(userId: string, clock: { date: string; minutes: number }, { withAgenda = true } = {}) {
   const tomorrow = addDays(clock.date, 1);
   // Toutes les lectures sont indépendantes : elles partent ensemble pour que le temps de réponse soit celui de la plus lente.
   const [{ courses, schedule, breaks }, recentDocs, unopened, subjects, concepts, activities, recs, failedDocs, attempts, labRuns, academic, streak] = await Promise.all([
-    courseWindow(userId, clock.date, addDays(clock.date, NEXT_COURSE_HORIZON_DAYS)),
+    withAgenda ? courseWindow(userId, clock.date, addDays(clock.date, NEXT_COURSE_HORIZON_DAYS)) : NO_COURSES,
     // Classement sur la dernière consultation réelle ; un document n'y figure qu'une fois, même ouvert plusieurs fois.
     db.document.findMany({ where: { userId, lastOpenedAt: { not: null }, subjectId: { not: null } }, orderBy: [{ lastOpenedAt: "desc" }, { id: "asc" }], take: 3, select: { id: true, name: true, type: true, subjectId: true, lastOpenedAt: true, lastPage: true, pageCount: true, currentVersion: { select: { pageCount: true } }, subject: { select: { name: true, color: true, icon: true } } } }),
     db.document.findMany({ where: { userId, lastOpenedAt: null, subjectId: { not: null } }, orderBy: { createdAt: "desc" }, take: 2, select: { id: true, name: true, subjectId: true, subject: { select: { name: true } } } }),
@@ -279,7 +287,7 @@ export async function dashboard(userId: string, clock: { date: string; minutes: 
     db.document.findMany({ where: { userId, versions: { some: { extractStatus: "FAILED" } } }, select: { id: true, name: true, subjectId: true }, take: 5 }),
     db.exerciseAttempt.findMany({ where: { userId, status: "GRADED", exerciseId: { not: null }, exercise: { is: { deletedAt: null } } }, orderBy: { finishedAt: "desc" }, take: 5, select: { id: true, score: true, maxScore: true, finishedAt: true, exerciseId: true, exercise: { select: { title: true, subjectId: true } } } }),
     db.labRun.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 5, select: { id: true, createdAt: true, tests: true, workspace: { select: { id: true, title: true, kind: true } } } }),
-    agendaOverview(userId, clock),
+    withAgenda ? agendaOverview(userId, clock) : EMPTY_AGENDA,
     // Série de jours : une lecture légère, lancée avec les autres ; une erreur ici n'empêche pas le tableau de bord.
     getStreak(userId, clock.date).catch(() => null),
   ]);

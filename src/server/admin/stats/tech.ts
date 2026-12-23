@@ -194,10 +194,6 @@ export async function listAlerts(limit = 30) {
   return db.adminAlert.findMany({ orderBy: [{ status: "asc" }, { createdAt: "desc" }], take: limit });
 }
 
-export async function openAlertCount() {
-  return db.adminAlert.count({ where: { status: "OPEN" } });
-}
-
 export async function resolveAlert(actor: { id: string; email: string }, id: string) {
   const alert = await db.adminAlert.update({ where: { id }, data: { status: "RESOLVED", resolvedAt: new Date() } });
   clearStatsCache(); // la pastille de notifications ne doit plus montrer l'alerte résolue

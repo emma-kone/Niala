@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -16,7 +16,6 @@ import { routes } from "@/config/routes";
 // de l'équipe par e-mail et suit l'échange par un lien personnel (/assistance/suivi#jeton).
 // ─────────────────────────────────────────────────────────────────────────────
 
-const errorText = (e: unknown) => (e instanceof Error && e.message ? e.message : "Une erreur est survenue. Réessayez.");
 
 function Frame({ title, children, wide }: { title: string; children: React.ReactNode; wide?: boolean }) {
   return (
@@ -62,7 +61,7 @@ export function GuestAssistanceForm() {
     try {
       setSent(await api.post<{ reference: string; url: string; emailed: boolean }>("/api/assistance", form));
     } catch (err) {
-      setError(errorText(err));
+      setError(errText(err));
     } finally {
       setBusy(false);
     }
@@ -143,7 +142,7 @@ export function GuestAssistanceThread() {
     api
       .post<Thread>("/api/assistance/suivi", { token })
       .then((t) => !cancelled && setThread(t))
-      .catch((err) => !cancelled && setError(errorText(err)));
+      .catch((err) => !cancelled && setError(errText(err)));
     return () => {
       cancelled = true;
     };
@@ -157,7 +156,7 @@ export function GuestAssistanceThread() {
       setReply("");
       setError(null);
     } catch (err) {
-      setError(errorText(err));
+      setError(errText(err));
     } finally {
       setBusy(false);
     }

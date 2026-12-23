@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Bot, CalendarDays, CheckCircle2, ClipboardCheck, Code2, LifeBuoy, LineChart, Lock, Network, NotebookPen, Smartphone, Sparkles, Upload } from "lucide-react";
 import { NialaLogo } from "@/components/brand/niala-logo";
+import { FEATURES } from "@/config/features";
 import { routes } from "@/config/routes";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -96,6 +97,9 @@ const MODULES: Module[] = [
   },
 ];
 
+/** Un module masqué dans l'application n'est pas promis ici. */
+const SHOWN = MODULES.filter((m) => m.id !== "agenda" || FEATURES.agenda);
+
 const STEPS = [
   { icon: Upload, title: "Importez vos cours", text: "Déposez vos supports : Niala les organise et les analyse." },
   { icon: Sparkles, title: "Apprenez avec l'IA", text: "Questions, explications, exercices et cartes, à partir de vos propres documents." },
@@ -103,7 +107,7 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: "Qu'est-ce que Niala ?", a: "Un espace de travail pour étudiants qui réunit vos cours, un assistant IA, des exercices corrigés, des cartes mentales, vos notes, votre agenda et le suivi de votre progression." },
+  { q: "Qu'est-ce que Niala ?", a: `Un espace de travail pour étudiants qui réunit vos cours, un assistant IA, des exercices corrigés, des cartes mentales, vos notes${FEATURES.agenda ? ", votre agenda" : ""} et le suivi de votre progression.` },
   { q: "Qui peut s'inscrire ?", a: "Tous les étudiants : Niala est pensé avec les étudiants de l'ESATIC et reste ouvert aux étudiants des autres établissements. L'inscription se fait par e-mail ou avec un compte Google." },
   { q: "Mes documents sont-ils privés ?", a: "Oui. Vos fichiers sont stockés dans un espace privé et chaque compte n'accède qu'à ses propres données. Les détails sont dans la politique de confidentialité." },
   { q: "Faut-il installer une application ?", a: "Non : Niala fonctionne dans le navigateur, sur ordinateur comme sur téléphone. Vous pouvez aussi l'ajouter à l'écran d'accueil pour l'ouvrir comme une application et recevoir des notifications." },
@@ -182,10 +186,10 @@ export function LandingPage() {
         <section id="modules" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-bold tracking-tight">Tout ce qu&apos;il faut pour réussir votre semestre</h2>
-            <p className="mt-3 text-muted-foreground">Huit modules qui travaillent ensemble. Captures réalisées sur un compte de démonstration.</p>
+            <p className="mt-3 text-muted-foreground">Des modules qui travaillent ensemble. Captures réalisées sur un compte de démonstration.</p>
           </div>
           <div className="mt-14 space-y-20">
-            {MODULES.map((m, i) => (
+            {SHOWN.map((m, i) => (
               <article key={m.id} id={m.id} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
                 <div className={i % 2 ? "lg:order-2" : undefined}>
                   <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--niala-accent)]/12 text-[var(--niala-accent)]"><m.icon className="h-5 w-5" aria-hidden /></span>

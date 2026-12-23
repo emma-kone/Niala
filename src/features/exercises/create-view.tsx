@@ -2,31 +2,30 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect,useMemo,useRef,useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, FileText, FolderOpen, Loader2, ListChecks, Plus, Repeat2, Sparkles, Upload, X, Zap } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { ArrowLeft,CheckCircle2,FileText,FolderOpen,Loader2,ListChecks,Plus,Repeat2,Sparkles,Upload,X,Zap } from "lucide-react";
+import { api,errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
-import { CORRECTION_MODES, DIFFICULTIES, DIFFICULTY_LABEL, EXERCISE_MODES, MAX_SOURCE_DOCUMENTS, MODE_META, POINT_STEP, PROGRAMMING_TYPES, QUESTION_TYPES, TYPE_LABEL, type CorrectionMode, type ExerciseMode, type QuestionType } from "@/server/domain/exercise-types";
-import { OTHER_LEVEL, isLevelChoice } from "@/config/academic";
-import { PROFILE_KEY, fetchProfile } from "@/features/profile/types";
+import { CORRECTION_MODES,DIFFICULTIES,DIFFICULTY_LABEL,EXERCISE_MODES,MAX_SOURCE_DOCUMENTS,MODE_META,POINT_STEP,PROGRAMMING_TYPES,QUESTION_TYPES,TYPE_LABEL,type CorrectionMode,type ExerciseMode,type QuestionType } from "@/server/domain/exercise-types";
+import { OTHER_LEVEL } from "@/config/academic";
+import { PROFILE_KEY,fetchProfile } from "@/features/profile/types";
 import { useSettings } from "@/features/settings/use-settings";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover,PopoverContent,PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select,SelectContent,SelectItem,SelectTrigger,SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SubjectIcon } from "@/components/subject-icon";
-import { uploadFiles, type UploadItem } from "@/features/subject-files/upload";
-import { exercisesBase, fmtPoints, type ExerciseOptions } from "./types";
+import { uploadFiles,type UploadItem } from "@/features/subject-files/upload";
+import { exercisesBase,fmtPoints,type ExerciseOptions } from "./types";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 type Scale = "10" | "20" | "100" | "custom";
 type Coverage = "all" | "sections" | "concepts" | "hard";
 interface Source {

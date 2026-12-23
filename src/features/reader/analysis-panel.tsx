@@ -22,7 +22,7 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,7 +75,6 @@ const ORIGIN: Record<Origin, { label: string; className: string; Icon: typeof Sp
   AI_INFERRED: { label: "Déduit par l'IA", className: "text-amber-700 dark:text-amber-400", Icon: Sparkles },
   USER: { label: "Ajouté ou corrigé par vous", className: "text-sky-700 dark:text-sky-400", Icon: User },
 };
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 
 function OriginTag({ origin, className }: { origin: Origin; className?: string }) {
   const o = ORIGIN[origin];

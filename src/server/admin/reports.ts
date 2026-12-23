@@ -26,7 +26,6 @@ export const REPORTS = [
   { key: "tech", label: "Performances techniques" },
   { key: "ai", label: "Utilisation de l'IA" },
 ] as const;
-export type ReportKey = (typeof REPORTS)[number]["key"];
 export const REPORT_PERMISSION_NOTE = "Les nombres affichés « événements » ne couvrent que la période de collecte en direct ; les nombres « tables » couvrent tout l'historique.";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);

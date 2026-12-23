@@ -6,7 +6,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { STREAK_KEY } from "@/features/streak/use-streak";
 import { StreakHero } from "@/features/streak/streak-flame";
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CalendarPlus, Check, ChevronDown, ClipboardList, Coffee, FileText, FileUp, Lightbulb, X } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
+import { FEATURES } from "@/config/features";
 import { routes } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import { recommendationHref, type DashboardData, type DashboardTask, type Recomm
 import { buildDayView, referenceDate, type DayView } from "@/server/domain/dashboard";
 import { classifyOccurrence, formatMinutes, weekday } from "@/server/domain/schedule";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 
 type RecentDocument = DashboardData["recentDocuments"][number];
 
@@ -82,7 +82,7 @@ function Hero({ data, name }: { data: DashboardData; name: string }) {
   const rec = h.kind === "recommendation" ? data.next : null;
   const href = h.href ?? (rec ? recommendationHref(rec) : null);
   return (
-    <section aria-label="Dernier cours consulté" className="relative z-[1] flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[32px] bg-dash-panel p-6 text-dash-panel-foreground sm:p-8 lg:col-span-2 lg:min-h-0 lg:rounded-[60px] lg:px-10 lg:py-8 xl:px-12">
+    <section aria-label="Dernier cours consulté" className={cn("relative z-[1] flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[32px] bg-dash-panel p-6 text-dash-panel-foreground sm:p-8 lg:col-span-2 lg:min-h-0 lg:rounded-[60px] lg:px-10 lg:py-8 xl:px-12", !FEATURES.agenda && "lg:row-span-2")}>
       <svg aria-hidden viewBox="0 0 400 400" className="pointer-events-none absolute -right-16 -top-16 h-[220px] w-[220px] xl:h-[380px] xl:w-[380px]">
         <defs><linearGradient id="niala-glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e7c6f5" /><stop offset=".55" stopColor="#f4c95d" /><stop offset="1" stopColor="#f26b3a" /></linearGradient></defs>
         <circle cx="210" cy="190" r="118" fill="url(#niala-glow)" />
@@ -91,7 +91,7 @@ function Hero({ data, name }: { data: DashboardData; name: string }) {
       {/* En haut à droite du L : la pastille de la série. Si la place manque à côté du bonjour, elle passe dessous, à droite. */}
       <div className="relative flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
         <p className="text-lg font-medium">Bonjour{name ? ` ${name}` : ""}</p>
-        {data.streak && <StreakHero streak={data.streak} className="ml-auto" />}
+        {FEATURES.streak && data.streak && <StreakHero streak={data.streak} className="ml-auto" />}
       </div>
       <div className="relative mt-4 lg:max-w-[62%]">
         {doc ? (
@@ -105,6 +105,9 @@ function Hero({ data, name }: { data: DashboardData; name: string }) {
           </>
         )}
       </div>
+      {!FEATURES.agenda && data.overallMastery !== null && (
+        <Link href={routes.progress} className="relative mt-6 flex items-center gap-3 self-start text-sm font-medium hover:underline"><ProgressRing value={data.overallMastery} /> Maîtrise estimée de vos notions</Link>
+      )}
     </section>
   );
 }
@@ -192,7 +195,7 @@ function Suggestions({ data, onDismiss }: { data: DashboardData; onDismiss: (r: 
     <section aria-label="Suggestions" className="overflow-y-auto rounded-[25px] bg-card p-5 sm:p-6 lg:mt-[42px]">
       <h2 className="flex items-center gap-2 text-lg font-semibold"><Lightbulb className="h-4 w-4" aria-hidden /> Suggestions</h2>
       {data.suggestions.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">Rien à proposer pour l&apos;instant : les suggestions viennent de vos résultats, de vos activités et de votre agenda.</p>
+        <p className="mt-3 text-sm text-muted-foreground">Rien à proposer pour l&apos;instant : les suggestions viennent de vos résultats et de vos activités.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {data.suggestions.map((s) => {
@@ -208,7 +211,7 @@ function Suggestions({ data, onDismiss }: { data: DashboardData; onDismiss: (r: 
             return (
               <li key={s.id} className="group relative rounded-2xl bg-muted/50 transition-colors hover:bg-muted">
                 {href ? <Link href={href} className={cn("block p-3", rec ? "pr-16" : "pr-9")}>{body}</Link> : <div className={cn("p-3", rec ? "pr-16" : "pr-9")}>{body}</div>}
-                {rec && <Link href={planHref({ title: s.title, type: "REVISION" })} aria-label={`Planifier : ${s.title}`} data-hint="Planifier cette recommandation" className="absolute right-8 top-2 rounded-full p-1 text-muted-foreground hover:bg-background"><CalendarPlus className="h-3.5 w-3.5" aria-hidden /></Link>}
+                {FEATURES.agenda && rec && <Link href={planHref({ title: s.title, type: "REVISION" })} aria-label={`Planifier : ${s.title}`} data-hint="Planifier cette recommandation" className="absolute right-8 top-2 rounded-full p-1 text-muted-foreground hover:bg-background"><CalendarPlus className="h-3.5 w-3.5" aria-hidden /></Link>}
                 {rec && <button type="button" aria-label={`Écarter : ${s.title}`} onClick={() => onDismiss(rec)} className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground hover:bg-background"><X className="h-3.5 w-3.5" aria-hidden /></button>}
               </li>
             );
@@ -443,14 +446,18 @@ export default function DashboardView() {
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
         </Link>
       )}
-      {/* Maquette Figma : bloc en L à gauche, emploi du temps dans son encoche, cartes empilées et suggestions à droite. */}
+      {/* Maquette Figma : bloc en L à gauche, emploi du temps dans son encoche (grand bloc simple quand l'agenda est masqué), cartes empilées et suggestions à droite. */}
       <div className="grid gap-4 lg:h-[max(620px,calc(100dvh-3.5rem))] lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,971fr)_minmax(260px,400fr)] lg:gap-x-[clamp(16px,2.7vw,39px)] lg:gap-y-0">
         <div className="relative grid gap-4 lg:grid-cols-[376fr_595fr] lg:grid-rows-[minmax(0,540fr)_minmax(0,451fr)] lg:gap-0">
-          <div aria-hidden className="absolute inset-y-0 left-0 hidden w-[38.72%] rounded-[60px] bg-dash-panel lg:block" />
-          <div aria-hidden className="niala-l-fillet absolute left-[calc(38.72%-1px)] top-[calc(54.49%-1px)] hidden h-[61px] w-[61px] lg:block" />
           <Hero data={data} name={name} />
-          <DayPanel data={data} view={view} />
-          <MiniSchedule data={data} view={view} now={clock} />
+          {FEATURES.agenda && (
+            <>
+              <div aria-hidden className="absolute inset-y-0 left-0 hidden w-[38.72%] rounded-[60px] bg-dash-panel lg:block" />
+              <div aria-hidden className="niala-l-fillet absolute left-[calc(38.72%-1px)] top-[calc(54.49%-1px)] hidden h-[61px] w-[61px] lg:block" />
+              <DayPanel data={data} view={view} />
+              <MiniSchedule data={data} view={view} now={clock} />
+            </>
+          )}
         </div>
         <div className="grid gap-4 lg:grid-rows-[minmax(0,540fr)_minmax(0,451fr)] lg:gap-0">
           <RecentDocuments docs={data.recentDocuments} />

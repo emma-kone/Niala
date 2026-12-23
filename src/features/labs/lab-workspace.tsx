@@ -12,7 +12,7 @@ import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { sql as sqlLang } from "@codemirror/lang-sql";
 import { ChevronRight, FileText, FlaskConical, History, Lightbulb, Loader2, Play, Eye, Sparkles, TerminalSquare, Trash2 } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,6 @@ import { CATEGORY_LABEL, type Diagnosis, type RunDto, type RunHistoryItem, type 
 import { confirmAction } from "@/components/notifications";
 import { useModuleToolbar } from "@/components/layout/floating-toolbar";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 const fmtDate = (d: string) => new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
 interface Hint {
@@ -89,11 +88,7 @@ export default function LabWorkspace({ id }: { id: string }) {
     async (content: string, keepalive = false) => {
       setSaved("saving");
       try {
-        if (keepalive) {
-          await fetch(`/api/labs/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }), keepalive: true });
-        } else {
-          await api.patch(`/api/labs/${id}`, { content });
-        }
+        await api.request("PATCH", `/api/labs/${id}`, { content }, keepalive);
         if (codeRef.current === content) dirty.current = false;
         setSaved("saved");
       } catch {

@@ -19,6 +19,7 @@ import "pdfjs-dist/web/pdf_viewer.css";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { fold } from "@/server/domain/retrieval";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lecteur PDF fidèle (pdf.js) : rendu canvas + couche de texte sélectionnable,
@@ -38,7 +39,6 @@ function loadPdfJs(): Promise<PdfJs> {
 
 const MIN_SCALE = 0.4;
 const MAX_SCALE = 4;
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export interface PdfAnnotation {
   id: string;

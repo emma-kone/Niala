@@ -1,23 +1,23 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash,randomBytes,randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { db } from "@/lib/db";
 import { softDelete } from "@/lib/soft-delete";
 import { ApiHttpError } from "@/lib/api-helpers";
 import { markActivity } from "@/server/services/progress/streak";
-import { chunkText, extractContent } from "@/lib/extraction";
-import { getStorage, newStorageKey, previewKey, withPreviewKeys } from "@/server/storage";
-import { canConvertToPdf, convertToPdf } from "@/server/pdf/convert";
-import { chunkPages, splitPages, stitchChunks, type PageText } from "@/server/domain/chunking";
+import { extractContent } from "@/lib/extraction";
+import { getStorage,newStorageKey,previewKey,withPreviewKeys } from "@/server/storage";
+import { canConvertToPdf,convertToPdf } from "@/server/pdf/convert";
+import { chunkPages,splitPages,stitchChunks,type PageText } from "@/server/domain/chunking";
 import {
-  detectKind,
-  matchesSignature,
-  mimeFor,
-  sanitizeName,
-  MAX_FILES_PER_IMPORT,
-  MAX_UPLOAD_MB_CEILING,
+detectKind,
+matchesSignature,
+mimeFor,
+sanitizeName,
+MAX_FILES_PER_IMPORT,
+MAX_UPLOAD_MB_CEILING,
 } from "@/server/domain/file-validation";
 import { pathTo } from "@/server/domain/folder-tree";
-import { loadFolders, requireSubject } from "@/server/services/folders";
+import { loadFolders,requireSubject } from "@/server/services/folders";
 import { track } from "@/server/analytics/track";
 import { runPool } from "@/lib/concurrency";
 

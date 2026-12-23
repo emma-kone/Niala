@@ -2,28 +2,26 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, GitFork, Network, Pencil, Plus, Trash2 } from "lucide-react";
-import { api } from "@/lib/client-api";
-import { SubjectIcon } from "@/components/subject-icon";
+import { useCallback,useEffect,useState } from "react";
+import { GitFork,Network,Pencil,Plus,Trash2 } from "lucide-react";
+import { api,errText } from "@/lib/client-api";
 import { routes } from "@/config/routes";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { SubjectTabs } from "@/features/subject-files/tabs";
+import { DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { SubjectHeader,SubjectNotFound,type SubjectHead } from "@/features/subject-files/tabs";
 import { NameDialog } from "@/features/subject-files/dialogs";
 import type { MapListItem } from "@/features/maps/types";
 import { confirmAction } from "@/components/notifications";
 import { useCachedState } from "@/hooks/use-cached-state";
 import { useBackgroundRefresh } from "@/hooks/use-background-refresh";
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 
 export default function SubjectMapsView({ subjectId }: { subjectId: string }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [subject, setSubject] = useCachedState<{ name: string; color: string; icon?: string | null } | null>(["subject", subjectId], null);
+  const [subject, setSubject] = useCachedState<SubjectHead | null>(["subject", subjectId], null);
   const [maps, setMaps] = useCachedState<MapListItem[] | null>(["maps", subjectId], null);
   const [error, setError] = useState<{ message: string; status?: number } | null>(null);
   const [creating, setCreating] = useState<"STRUCTURE" | "CONCEPT" | null>(null);
@@ -41,7 +39,7 @@ export default function SubjectMapsView({ subjectId }: { subjectId: string }) {
   useBackgroundRefresh(load, { topics: ["maps"] });
 
   useEffect(() => {
-    api.get<{ subject: { name: string; color: string; icon?: string | null } }>(`/api/subjects/${subjectId}`).then((r) => setSubject(r.subject)).catch(() => undefined);
+    api.get<{ subject: SubjectHead }>(`/api/subjects/${subjectId}`).then((r) => setSubject(r.subject)).catch(() => undefined);
     void load();
   }, [subjectId, load]);
 
@@ -55,27 +53,11 @@ export default function SubjectMapsView({ subjectId }: { subjectId: string }) {
     }
   }
 
-  if (error?.status === 404) {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <h1 className="typo-h2">Matière introuvable</h1>
-        <Button asChild variant="outline" className="mt-6"><Link href={routes.subjects}>Mes matières</Link></Button>
-      </div>
-    );
-  }
+  if (error?.status === 404) return <SubjectNotFound />;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <nav aria-label="Fil d'Ariane" className="mb-1 flex items-center gap-1 text-sm text-muted-foreground">
-        <Link href={routes.subjects} className="hover:text-foreground">Mes matières</Link>
-        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-        <Link href={routes.subject(subjectId)} className="hover:text-foreground">{subject?.name ?? "…"}</Link>
-      </nav>
-      <h1 className="typo-h1 mb-5 flex items-center gap-3">
-        {subject && <SubjectIcon icon={subject.icon} name={subject.name} color={subject.color} />}
-        {subject?.name ?? <Skeleton className="h-8 w-48" />}
-      </h1>
-      <SubjectTabs subjectId={subjectId} active="maps" />
+      <SubjectHeader subjectId={subjectId} subject={subject} active="maps" />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="typo-subtitle max-w-xl">

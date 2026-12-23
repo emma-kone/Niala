@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, ChevronRight, Copy, Loader2, RefreshCw, Sparkles } from "lucide-react";
-import { api } from "@/lib/client-api";
+import { api, errText } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -56,7 +56,6 @@ const BLOCKS = [
 ] as const;
 type BlockId = (typeof BLOCKS)[number]["id"];
 
-const errText = (e: unknown, fb: string) => (e instanceof Error ? e.message : fb);
 const guideKey = (g: Granularity, ids: string[]) => (g === "custom" ? `custom:${[...new Set(ids)].sort().join(",")}` : g);
 
 function toMarkdown(guide: Guide, shown: Set<BlockId>): string {
