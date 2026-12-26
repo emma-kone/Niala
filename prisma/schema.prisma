@@ -874,7 +874,7 @@ model Exercise {
   config      Json // nombre, barème, types, couverture, difficulté (validé par zod)
   totalPoints Float
   status      ExerciseStatus @default(READY)
-  origin      String         @default("DOCUMENT") // DOCUMENT | FREE | IMPORTED
+  origin      String         @default("DOCUMENT") // DOCUMENT | FREE | IMPORTED | SIMILAR
   saved       Boolean        @default(true) // false : exercice ponctuel, absent de « Mes exercices » et purgé ensuite
   language    String? // fr | en : langue de l'énoncé (déduite du document) ; null pour les exercices antérieurs
   createdAt   DateTime       @default(now())

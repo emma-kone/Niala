@@ -29,6 +29,7 @@ import { runPool } from "@/utils/concurrency";
 import { purgeOccasionalExercises } from "./attempts";
 import { NO_SOURCE, completeMissing } from "./complement";
 import { AI_CONCURRENCY, alreadyAsked, formatSpec, inCalls, isRepeat, missingSlots, responseSchema, type Accepted } from "./generation-common";
+import { detectDocumentKind } from "@/server/domain/exercise-source";
 import { detectLanguage, languageLabel, type ContentLang } from "@/server/domain/language";
 import { track } from "@/server/analytics/track";
 
@@ -39,11 +40,15 @@ import { track } from "@/server/analytics/track";
 // Pas assez de matière → les questions manquantes sont complétées dans le thème du cours (complement.ts), et c'est signalé.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const GENERATION_PROMPT_VERSION = "exercise-v4";
+export const GENERATION_PROMPT_VERSION = "exercise-v5";
 export const FREE_GENERATION_PROMPT_VERSION = "exercise-free-v1";
 const WINDOW_CHARS = 12_000;
 /** Tours supplémentaires pour remplacer les questions écartées par la validation. */
 const TOP_UP_ROUNDS = 2;
+/** Avec des fichiers en plus, une question sur trois en vient : le cours reste la source principale. */
+const EXTRA_EVERY = 3;
+/** Exercices joints au cours : seule leur forme sert de modèle, un aperçu suffit. */
+const MODEL_CHARS = 4_000;
 
 interface SourceDocument {
   id: string;
@@ -110,6 +115,9 @@ Règles de génération :
 9. Ne pose JAMAIS de question sur la mise en forme ou l'organisation du document (titre ou numéro d'une section, plan, sommaire, numéro de page, auteur, nombre de parties) : seulement des questions sur les connaissances, les notions, les méthodes et les raisonnements du cours.
 Réponse : {"questions":[{"slot":<n>,"type":"...","statement":"...","source":{"quote":"..."},"concepts":["..."],"explanation":"...", ...champs du type}],"insufficient":[<slots>]}`;
 
+/** Consigne ajoutée quand un TD accompagne le cours : la forme vient du TD, les connaissances viennent du cours. */
+const MODEL_RULES = `Pour chaque créneau, prends un des exercices fournis en modèle et transpose sa FORME à une notion de l'extrait du cours : même genre de mise en situation, de données chiffrées, d'erreur à corriger, de calcul ou de justification, même niveau d'exigence. Les questions "open", "practical", "code" et "sql" partent toutes d'une situation concrète que tu inventes ; elles ne demandent jamais de réciter le cours. Ne recopie pas les énoncés modèles.`;
+
 function pageOfQuote(quote: string, pages: PageText[]): number | null {
   for (const p of pages) if (quoteInText(quote, p.text)) return p.page;
   return null;
@@ -117,11 +125,11 @@ function pageOfQuote(quote: string, pages: PageText[]): number | null {
 
 export class GenerationFailure extends Error {}
 
-async function askWindow(userId: string, w: Window, slots: (Slot & { focus?: string })[], knownConcepts: string[], language: string, avoid: string) {
+async function askWindow(userId: string, w: Window, slots: (Slot & { focus?: string })[], knownConcepts: string[], language: string, avoid: string, models: string) {
   const wanted = slots.map((s) => ({ slot: s.slot, type: s.type, difficulty: s.difficulty, niveau: DIFFICULTY_HINT[s.difficulty], ...(s.focus ? { notion_visee: s.focus } : {}) }));
   const user = `Langue des exercices : ${language}.\n\nCréneaux à remplir :\n${JSON.stringify(wanted)}\n\nFormat des champs spécifiques :\n${formatSpec(slots)}\n\n${avoid}${
     knownConcepts.length ? `Notions connues du cours : ${knownConcepts.slice(0, 40).join(" ; ")}\n\n` : ""
-  }Extrait du cours (${w.label}) :\n${wrapUntrusted("cours", w.text)}`;
+  }${models && `Exercices fournis en modèle :\n${wrapUntrusted("modèles", models)}\n\n`}Extrait du cours (${w.label}) :\n${wrapUntrusted("cours", w.text)}${models && `\n\n${MODEL_RULES}`}`;
   return generateStructured({ userId, op: "exercise.generate", promptVersion: GENERATION_PROMPT_VERSION, system: SYSTEM, user, schema: responseSchema, maxTokens: 7000, temperature: 0.3 });
 }
 
@@ -135,7 +143,7 @@ export async function generateExercise(userId: string, rawConfig: unknown) {
     throw new ApiHttpError("La génération d'exercices nécessite le service d'IA, qui n'est pas configuré (GEMINI_API_KEY).", 503);
   }
   await purgeOccasionalExercises(userId);
-  const documentIds = [...new Set([config.documentId, ...(config.documentIds ?? [])])];
+  const documentIds = [...new Set([config.documentId, ...(config.documentIds ?? []), ...(config.extraIds ?? [])])];
   const found = await db.document.findMany({ where: { id: { in: documentIds }, userId }, include: { currentVersion: true } });
   if (found.length !== documentIds.length) throw new ApiHttpError("Document introuvable.", 404);
   const severalSources = documentIds.length > 1;
@@ -154,6 +162,14 @@ export async function generateExercise(userId: string, rawConfig: unknown) {
   const contentLang: ContentLang = detectLanguage(sources.flatMap((s) => s.pages.map((p) => p.text)).join("\n").slice(0, 60_000));
   const language = languageLabel(contentLang);
   const { document: doc, version, pages } = sources[0];
+  // Fichiers en plus : un sujet d'exercices sert de modèle de forme, tout autre document apporte du contenu.
+  const extraIds = new Set(config.extraIds?.filter((id) => id !== doc.id && !config.documentIds?.includes(id)));
+  const textOf = (s: (typeof sources)[number]) => s.pages.map((p) => p.text).join("\n");
+  const courses = sources.filter((s) => !extraIds.has(s.document.id));
+  const extras = sources.filter((s) => extraIds.has(s.document.id));
+  const isSheet = (s: (typeof sources)[number]) => detectDocumentKind(s.document.name, textOf(s)) === "sheet";
+  const modelSheets = extras.filter(isSheet);
+  const models = modelSheets.map((s) => textOf(s).slice(0, MODEL_CHARS)).join("\n\n");
   const subjectId = doc.subjectId;
   const analysis = await db.documentAnalysis.findFirst({ where: { userId, versionId: version.id, status: "READY" }, orderBy: { createdAt: "desc" } });
   const analyses = await db.documentAnalysis.findMany({ where: { userId, versionId: { in: sources.map((s) => s.version.id) }, status: "READY" }, select: { id: true } });
@@ -162,9 +178,10 @@ export async function generateExercise(userId: string, rawConfig: unknown) {
     : [];
 
   // ── Couverture → cibles (fenêtres de texte du document sélectionné uniquement) ──
+  const windowsOf = (list: typeof sources) => interleave(list.map((s) => windowsForAll(s.pages, { id: s.document.id, name: s.document.name, subjectId: s.document.subjectId }, severalSources))).map((window): Target => ({ window }));
   let targets: Target[] = [];
   if (config.coverage.mode === "all") {
-    targets = interleave(sources.map((s) => windowsForAll(s.pages, { id: s.document.id, name: s.document.name, subjectId: s.document.subjectId }, severalSources))).map((window) => ({ window }));
+    targets = windowsOf(courses);
   } else {
     if (!analysis) throw new ApiHttpError("Analysez d'abord ce document (onglet Analyse du lecteur) pour choisir des sections ou des notions.", 409);
     const sections = await db.courseSection.findMany({ where: { analysisId: analysis.id, userId } });
@@ -193,14 +210,22 @@ export async function generateExercise(userId: string, rawConfig: unknown) {
       }
     }
   }
-  targets = targets.filter((t) => t.window.text.replace(/\s/g, "").length >= 120).map((t) => ({ ...t, focus: t.focus ?? (config.focus || undefined) }));
+  const usable = (list: Target[]) => list.filter((t) => t.window.text.replace(/\s/g, "").length >= 120).map((t) => ({ ...t, focus: t.focus ?? (config.focus || undefined) }));
+  targets = usable(targets);
   if (targets.length === 0) throw new ApiHttpError("La partie choisie du document ne contient pas assez de texte.", 409);
+
+  const extraTargets = usable(windowsOf(extras.filter((s) => !modelSheets.includes(s))));
+  const targetAt = (i: number) => {
+    const turn = Math.floor(i / EXTRA_EVERY);
+    if (!extraTargets.length) return targets[i % targets.length];
+    return i % EXTRA_EVERY === EXTRA_EVERY - 1 ? extraTargets[turn % extraTargets.length] : targets[(i - turn) % targets.length];
+  };
 
   // ── Créneaux ──
   const slots = buildSlots(config.questionCount, config.types, config.difficulty, config.practicePercent);
   const byWindow = new Map<Window, (Slot & { focus?: string })[]>();
   slots.forEach((s, i) => {
-    const t = targets[i % targets.length];
+    const t = targetAt(i);
     byWindow.set(t.window, [...(byWindow.get(t.window) ?? []), { ...s, focus: t.focus }]);
   });
 
@@ -221,7 +246,7 @@ export async function generateExercise(userId: string, rawConfig: unknown) {
       calls++;
       let result: z.infer<typeof responseSchema>;
       try {
-        result = (await askWindow(userId, w, group, knownConcepts, language, avoid)).data;
+        result = (await askWindow(userId, w, group, knownConcepts, language, avoid, models)).data;
       } catch (e) {
         failures++;
         if (e instanceof AiQuotaError || e instanceof AiUnavailableError) {
@@ -255,7 +280,7 @@ export async function generateExercise(userId: string, rawConfig: unknown) {
         }
         // L'explication doit s'appuyer sur l'extrait, pas seulement la citation : sinon elle est retirée, la question reste.
         if (q.explanation && q.explanation.length >= 40 && groundedRatio(q.explanation, w.text) < MIN_EXPLANATION_GROUNDING) q.explanation = undefined;
-        if (accepted.some((a) => a.slot.slot === q.slot) || isRepeat(q.statement, accepted)) {
+        if (accepted.some((a) => a.slot.slot === q.slot) || isRepeat(q.statement, accepted) || (models && quoteInText(q.statement, models))) {
           dropped.duplicate++;
           continue;
         }
@@ -269,7 +294,7 @@ export async function generateExercise(userId: string, rawConfig: unknown) {
     const missing = missingSlots(slots, accepted);
     const retry = new Map<Window, (Slot & { focus?: string })[]>();
     missing.forEach((s, i) => {
-      const t = targets[(s.slot + round + i) % targets.length];
+      const t = targetAt(s.slot + round + i);
       retry.set(t.window, [...(retry.get(t.window) ?? []), { ...s, focus: t.focus }]);
     });
     await runJobs(retry);
@@ -330,7 +355,7 @@ export async function generateExercise(userId: string, rawConfig: unknown) {
 }
 
 /** Seul cas où le nombre demandé n'est pas atteint : le service d'IA n'a pas répondu, ou a répondu trop tard. */
-const incompleteNotice = (made: number, asked: number) => `${made} question(s) sur ${asked} : le service d'IA n'a pas pu fournir les autres à temps. Relancez la génération pour obtenir un exercice complet.`;
+export const incompleteNotice = (made: number, asked: number) => `${made} question(s) sur ${asked} : le service d'IA n'a pas pu fournir les autres à temps. Relancez la génération pour obtenir un exercice complet.`;
 
 // ── Génération libre : à partir d'une matière et d'un thème, sans aucun document ─────────────────
 
@@ -482,7 +507,7 @@ export interface ExerciseToSave {
   subjectId: string | null;
   documentId: string | null;
   versionId: string | null;
-  origin: "DOCUMENT" | "FREE" | "IMPORTED";
+  origin: "DOCUMENT" | "FREE" | "IMPORTED" | "SIMILAR";
   saved: boolean;
   title: string;
   totalPoints: number;

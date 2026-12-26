@@ -34,6 +34,8 @@ export const exerciseConfigSchema = z
     documentId: id,
     /** Tous les documents sources, document principal compris (facultatif quand il n'y en a qu'un). */
     documentIds: z.array(id).min(1).max(MAX_SOURCE_DOCUMENTS).optional(),
+    /** Fichiers ajoutés en plus du cours : contenu complémentaire, ou exercices servant de modèle de forme. */
+    extraIds: z.array(id).max(MAX_SOURCE_DOCUMENTS).optional(),
     /** Précision de l'étudiant (notion, chapitre, angle) : les questions s'y concentrent, toujours dans les documents. */
     focus: z.string().trim().max(300).optional(),
     title: z.string().trim().max(160).optional(),
@@ -57,11 +59,29 @@ export const exerciseConfigSchema = z
   })
   .superRefine((c, ctx) => {
     scaleProblems(c, ctx);
+    if (new Set([c.documentId, ...(c.documentIds ?? []), ...(c.extraIds ?? [])]).size > MAX_SOURCE_DOCUMENTS) ctx.addIssue({ code: "custom", path: ["extraIds"], message: `${MAX_SOURCE_DOCUMENTS} documents maximum, cours et fichiers en plus compris.` });
     if (c.coverage.mode !== "all" && new Set([c.documentId, ...(c.documentIds ?? [])]).size > 1) ctx.addIssue({ code: "custom", path: ["coverage"], message: "Avec plusieurs documents, l'exercice couvre obligatoirement tous leurs contenus." });
     if (c.coverage.mode === "sections" && !c.coverage.sectionIds?.length) ctx.addIssue({ code: "custom", path: ["coverage"], message: "Choisissez au moins une section." });
     if (c.coverage.mode === "concepts" && !c.coverage.conceptIds?.length) ctx.addIssue({ code: "custom", path: ["coverage"], message: "Choisissez au moins une notion." });
   });
 export type ExerciseConfig = z.infer<typeof exerciseConfigSchema>;
+
+/** Nouveaux exercices calqués sur d'anciens sujets : mêmes formes, énoncés inédits. */
+export const similarExerciseConfigSchema = z
+  .object({
+    source: z.literal("similar"),
+    documentIds: z.array(id, { error: "Ajoutez au moins un fichier d'exercices." }).min(1, "Ajoutez au moins un fichier d'exercices.").max(MAX_SOURCE_DOCUMENTS),
+    focus: z.string().trim().max(300).optional(),
+    title: z.string().trim().max(160).optional(),
+    questionCount: z.number().int().min(1),
+    totalPoints: z.number().finite().min(POINT_STEP).max(100),
+    /** Absente : même niveau que les exercices d'origine. */
+    difficulty: z.enum(DIFFICULTIES).optional(),
+    correctionMode: z.enum(CORRECTION_MODES).default("final"),
+    mode: z.enum(EXERCISE_MODES).default("personnalise"),
+    saved: z.boolean().default(true),
+  })
+  .superRefine(scaleProblems);
 
 /** Génération libre : matière et chapitre saisis librement, sans document ni matière enregistrée. */
 export const freeExerciseConfigSchema = z

@@ -318,6 +318,33 @@ describe("plusieurs documents sources", () => {
   });
 });
 
+describe("cours et fichiers en plus", () => {
+  const SHEET = [["Exercice 1 : appels de fonctions", "Ecrire une fonction qui calcule le perimetre du triangle rectangle.", "Exercice 2 : recursivite", "Calculer la somme des chiffres de manipulation MODELE_DE_FORME.", "Justifier le nombre d'appels effectues par la fonction precedente."]];
+
+  it("prend le contenu dans le cours d'abord, puis dans le fichier en plus", async () => {
+    prov.__setProviderForTests(fake);
+    calls = [];
+    const extra = await importPdf(A, subj, "complement.pdf", PAGES);
+    const r = await gen.generateExercise(A, cfg({ extraIds: [extra], questionCount: 6, totalPoints: 12 }));
+    const counts = { cours: 0, extra: 0 };
+    for (const q of await db.question.findMany({ where: { exerciseId: r.id } })) for (const s of q.sourceRefs as { documentId: string }[]) counts[s.documentId === docId ? "cours" : "extra"]++;
+    expect(counts).toEqual({ cours: 4, extra: 2 });
+  });
+  it("utilise un sujet d'exercices comme modèle de forme, jamais comme contenu", async () => {
+    calls = [];
+    const td = await importPdf(A, subj, "TD1.pdf", SHEET);
+    const r = await gen.generateExercise(A, cfg({ extraIds: [td], questionCount: 3, totalPoints: 6 }));
+    expect(calls.every((c) => c.user.includes("Exercices fournis en modèle") && c.user.split("Extrait du cours")[0].includes("MODELE_DE_FORME") && !c.user.split("Extrait du cours")[1].includes("MODELE_DE_FORME"))).toBe(true);
+    const used = (await db.question.findMany({ where: { exerciseId: r.id } })).flatMap((q) => (q.sourceRefs as { documentId: string }[]).map((s) => s.documentId));
+    expect(new Set(used)).toEqual(new Set([docId]));
+    expect((await att.getExercise(A, r.id)).config.sources).toHaveLength(2);
+  });
+  it("refuse le fichier d'un autre étudiant et plus de 8 documents en tout", async () => {
+    await expect(gen.generateExercise(A, cfg({ extraIds: [docB] }))).rejects.toMatchObject({ status: 404 });
+    await expect(gen.generateExercise(A, cfg({ extraIds: Array.from({ length: 8 }, (_, i) => `x${i}`) }))).rejects.toMatchObject({ status: 422 });
+  });
+});
+
 describe("modes de correction", () => {
   const start = async (correctionMode?: string) => {
     prov.__setProviderForTests(fake);

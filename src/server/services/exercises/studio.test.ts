@@ -12,6 +12,7 @@ let db: Db;
 let docs: typeof import("@/server/services/documents");
 let gen: typeof import("./generation");
 let imp: typeof import("./import");
+let sim: typeof import("./similar");
 let att: typeof import("./attempts");
 let tutor: typeof import("./tutor");
 let prov: typeof import("@/server/ai/provider");
@@ -27,6 +28,8 @@ Remplissage du document pour atteindre une longueur suffisante afin que le texte
 Remplissage du document pour atteindre une longueur suffisante afin que le texte soit considere comme lisible par le service d'extraction.`;
 
 let calls: CompletionRequest[] = [];
+/** Énoncés proposés par l'IA pour les nouveaux exercices, un lot par appel ; liste vide : aucun exercice trouvé. */
+let similarReplies: { statement: string; quote?: string }[][] = [];
 let tutorReply = "Regardez ce qui identifie chaque ligne de la table.";
 
 const fake: AiProvider = {
@@ -52,6 +55,11 @@ const fake: AiProvider = {
           }],
         }),
       };
+    }
+    if (req.system.includes("Tu es un enseignant qui écrit de NOUVEAUX exercices")) {
+      const reply = similarReplies.shift() ?? [];
+      const questions = reply.map((q, i) => ({ label: `${i + 1}`, type: "open", statement: q.statement, source: { quote: q.quote ?? "Donner la definition precise de la cle primaire" }, reference: "Reponse modele attendue.", criteria: ["Critere un", "Critere deux"], points: 1, explanation: "Parce que.", concepts: ["Cles"] }));
+      return { model: "fake-model", text: JSON.stringify({ found: reply.length > 0, exercises: reply.length ? [{ title: "Bibliotheque", instructions: "Repondre", context: "| id | titre |", questions }] : [] }) };
     }
     const slots = JSON.parse(req.user.split("Créneaux à remplir :\n")[1].split("\n")[0]) as { slot: number; type: string }[];
     return {
@@ -106,6 +114,7 @@ beforeAll(async () => {
   docs = await import("@/server/services/documents");
   gen = await import("./generation");
   imp = await import("./import");
+  sim = await import("./similar");
   att = await import("./attempts");
   tutor = await import("./tutor");
   prov = await import("@/server/ai/provider");
@@ -123,6 +132,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   calls = [];
+  similarReplies = [];
   tutorReply = "Regardez ce qui identifie chaque ligne de la table.";
   prov.__setProviderForTests(fake);
 });
@@ -211,6 +221,52 @@ describe("reproduction d'un sujet", () => {
   it("refuse le document d'un autre compte", async () => {
     const documentId = await upload(A);
     await expect(imp.importExercises(B, { documentId })).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("nouveaux exercices d'après d'anciens", () => {
+  const SIMILAR = { source: "similar", questionCount: 2, totalPoints: 10 };
+
+  it("crée des énoncés inédits rattachés au sujet, avec leurs données communes", async () => {
+    const documentId = await upload(A);
+    similarReplies = [[{ statement: "Quel attribut identifie un livre dans la table Livre ?" }, { statement: "Expliquer le role d'une cle etrangere entre Livre et Auteur." }]];
+    const r = await sim.generateSimilarExercise(A, { ...SIMILAR, documentIds: [documentId], focus: "les cles" });
+    expect(r).toMatchObject({ created: 2, requested: 2 });
+    expect(r.notice).toContain("sur le modèle de vos anciens exercices");
+    expect(calls[0].user).toContain("Nombre de questions à écrire : 2");
+    expect(calls[0].user).toContain("les cles");
+    expect(calls[0].user).toContain("la même que celle des anciens exercices");
+    const ex = await att.getExercise(A, r.id);
+    expect(ex.origin).toBe("SIMILAR");
+    expect(ex.questions.reduce((sum, q) => sum + q.points, 0)).toBe(10);
+    const detail = await att.getAttempt(A, (await att.startAttempt(A, r.id)).id);
+    expect(detail.questions[0].payload).toMatchObject({ label: "1", group: { title: "Exercice 1 : Bibliotheque", context: "| id | titre |" } });
+  });
+  it("refuse les questions recopiées ou sans rapport avec le sujet, et les remplace", async () => {
+    const documentId = await upload(A);
+    similarReplies = [
+      [{ statement: "Quelle commande SQL permet de lire des lignes dans une table ?" }, { statement: "Quel est le plus long fleuve ?", quote: "Passage totalement etranger au sujet fourni" }],
+      [{ statement: "Quel attribut identifie un livre dans la table Livre ?" }, { statement: "Expliquer le role d'une cle etrangere entre Livre et Auteur." }],
+    ];
+    const r = await sim.generateSimilarExercise(A, { ...SIMILAR, documentIds: [documentId] });
+    expect(r.created).toBe(2);
+    expect(calls).toHaveLength(2);
+    const statements = (await db.question.findMany({ where: { exerciseId: r.id }, orderBy: { position: "asc" } })).map((q) => (q.payload as { statement: string }).statement);
+    expect(statements[0]).toContain("Livre");
+    expect(statements.join()).not.toContain("fleuve");
+  });
+  it("s'arrête au premier essai si le fichier ne contient aucun exercice", async () => {
+    await expect(sim.generateSimilarExercise(A, { ...SIMILAR, documentIds: [await upload(A)] })).rejects.toMatchObject({ status: 422 });
+    expect(calls).toHaveLength(1);
+  });
+  it("refuse le fichier d'un autre compte et une demande sans fichier", async () => {
+    await expect(sim.generateSimilarExercise(B, { ...SIMILAR, documentIds: [await upload(A)] })).rejects.toMatchObject({ status: 404 });
+    await expect(sim.generateSimilarExercise(A, { ...SIMILAR, documentIds: [] })).rejects.toMatchObject({ status: 422 });
+  });
+  it("répartit les questions en faisant contribuer chaque sujet", () => {
+    expect(sim.shareOut(20, 1)).toEqual([7, 7, 6]);
+    expect(sim.shareOut(5, 3)).toEqual([2, 2, 1]);
+    expect(sim.shareOut(2, 8)).toEqual([1, 1]);
   });
 });
 
