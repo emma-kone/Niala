@@ -5,7 +5,9 @@ import { createRoot } from "react-dom/client";
 import { letterOf } from "@/server/domain/exercise-answer";
 import { TYPE_LABEL, type QuestionType } from "@/server/domain/exercise-types";
 import type { PrintableExercise, PrintableQuestion } from "@/server/services/exercises/printable";
-import { printAsPdf } from "@/utils/print-pdf";
+import { numberQuestions } from "@/server/domain/exercise-numbering";
+import { htmlToPdf } from "@/utils/html-to-pdf";
+import type { GeneratedPdf } from "@/components/pdf/pdf-dialog";
 import RichText from "./rich-text";
 import { fmtPoints } from "./types";
 
@@ -60,6 +62,7 @@ function Correction({ q }: { q: PrintableQuestion }) {
 
 function Sheet({ exercise }: { exercise: PrintableExercise }) {
   const corrected = exercise.questions.some((q) => q.correction);
+  const numbers = numberQuestions(exercise.questions);
   return (
     <>
       <p>{[exercise.subject, `${exercise.questions.length} question${exercise.questions.length > 1 ? "s" : ""}`, `${fmtPoints(exercise.totalPoints)} points`].filter(Boolean).join(" · ")}</p>
@@ -70,7 +73,7 @@ function Sheet({ exercise }: { exercise: PrintableExercise }) {
         return (
           <section key={q.position}>
             {opens && <><h2>{group.title}</h2>{group.instructions && <RichText text={group.instructions} />}{group.context && <RichText text={group.context} />}</>}
-            <h3>Question {q.position} <small>({TYPE_LABEL[q.type]}, {fmtPoints(q.points)} pt{q.points > 1 ? "s" : ""})</small></h3>
+            <h3>Question {numbers.get(q.position)!.number} <small>({TYPE_LABEL[q.type]}, {fmtPoints(q.points)} pt{q.points > 1 ? "s" : ""})</small></h3>
             <Statement q={q} />
             {q.correction ? <Correction q={q} /> : Array.from({ length: ANSWER_LINES[q.type] ?? 0 }, (_, n) => <div key={n} className="niala-answer-line" />)}
           </section>
@@ -80,12 +83,14 @@ function Sheet({ exercise }: { exercise: PrintableExercise }) {
   );
 }
 
-/** Ouvre l'enregistrement en PDF du sujet ou du corrigé. */
-export function printExercise(exercise: PrintableExercise) {
+/** Fabrique le PDF du sujet ou du corrigé. */
+export async function exercisePdf(exercise: PrintableExercise): Promise<GeneratedPdf> {
   const host = document.createElement("div");
   const root = createRoot(host);
   flushSync(() => root.render(<Sheet exercise={exercise} />));
   const corrected = exercise.questions.some((q) => q.correction);
-  printAsPdf(`${exercise.title} — ${corrected ? "Corrigé" : "Sujet"}`, host.innerHTML);
+  const html = host.innerHTML;
   root.unmount();
+  const title = `${exercise.title} — ${corrected ? "Corrigé" : "Sujet"}`;
+  return { title, blob: await htmlToPdf(title, html) };
 }

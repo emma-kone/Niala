@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookmarkPlus, CheckCircle2, ExternalLink, FlaskConical, Loader2, MessageCircleQuestion, RefreshCw, RotateCcw, Sparkles, Timer } from "lucide-react";
 import { api, errText } from "@/services/api";
 import { routes } from "@/constants/routes";
 import { cn } from "@/utils/cn";
+import { numberQuestions, type QuestionNumber } from "@/server/domain/exercise-numbering";
 import { TYPE_LABEL } from "@/server/domain/exercise-types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -247,6 +248,7 @@ export default function AttemptView({ subjectId, exerciseId, attemptId }: { subj
 
   const back = `${base}/${exerciseId}`;
   const total = attempt.questions.length;
+  const numbers = numberQuestions(attempt.questions);
   const graded = attempt.status === "GRADED";
 
   // ───────────────────────── Correction ─────────────────────────
@@ -290,11 +292,11 @@ export default function AttemptView({ subjectId, exerciseId, attemptId }: { subj
 
         <ol className="space-y-4">
           {attempt.questions.map((q) => (
-            <ResultCard key={q.position} q={q} subjectId={subjectId} exerciseId={exerciseId} documentId={attempt.exercise.documentId} comment={attempt.review?.questions.find((c) => c.position === q.position)?.comment} onAskTutor={() => setReviewPosition(q.position)} />
+            <ResultCard key={q.position} q={q} number={numbers.get(q.position)!} subjectId={subjectId} exerciseId={exerciseId} documentId={attempt.exercise.documentId} comment={attempt.review?.questions.find((c) => c.position === q.position)?.comment} onAskTutor={() => setReviewPosition(q.position)} />
           ))}
         </ol>
         </div>
-        {reviewPosition && <TutorPanel key={reviewPosition} attemptId={attemptId} position={reviewPosition} answer={answers[reviewPosition] ?? null} className="lg:sticky lg:top-4" />}
+        {reviewPosition && <TutorPanel key={reviewPosition} attemptId={attemptId} position={reviewPosition} label={numbers.get(reviewPosition)!.label} answer={answers[reviewPosition] ?? null} className="lg:sticky lg:top-4" />}
       </div>
     );
   }
@@ -338,18 +340,23 @@ export default function AttemptView({ subjectId, exerciseId, attemptId }: { subj
       <div className="mt-3"><AttemptTimerBar timer={timer} /></div>
 
       <nav aria-label="Questions" className="my-4 flex flex-wrap gap-1.5">
-        {attempt.questions.map((x) => (
+        {attempt.questions.map((x, i) => {
+          const { number, group: exercise, label: name } = numbers.get(x.position)!;
+          return (
+          <Fragment key={x.position}>
+          {exercise && exercise.index !== numbers.get(attempt.questions[i - 1]?.position)?.group?.index && <span className="mt-1 w-full truncate text-xs font-medium text-muted-foreground first:mt-0">{exercise.title}</span>}
           <button
-            key={x.position}
             type="button"
             onClick={() => void go(x.position)}
-            aria-label={`Question ${x.position}${immediate && x.result ? ` (${VERDICT_LABEL[x.result.verdict].label.toLowerCase()})` : isFilled(answers[x.position]) ? " (répondue)" : " (sans réponse)"}`}
+            aria-label={`${name[0].toUpperCase()}${name.slice(1)}${immediate && x.result ? ` (${VERDICT_LABEL[x.result.verdict].label.toLowerCase()})` : isFilled(answers[x.position]) ? " (répondue)" : " (sans réponse)"}`}
             aria-current={current === x.position ? "step" : undefined}
             className={cn("h-8 min-w-8 rounded-md border px-2 text-xs font-medium", navClass(x))}
           >
-            {x.position}
+            {number}
           </button>
-        ))}
+          </Fragment>
+          );
+        })}
       </nav>
       <ul aria-label="Légende des couleurs" className="-mt-2 mb-4 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {(immediate
@@ -363,7 +370,8 @@ export default function AttemptView({ subjectId, exerciseId, attemptId }: { subj
       {group && <ExerciseContext group={group} />}
       <section aria-labelledby="question-title" className="rounded-xl border bg-card p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {label && <span className="font-semibold text-foreground">{label}</span>}
+          <span className="font-semibold text-foreground">Question {numbers.get(q.position)!.number}</span>
+          {label && /\D/.test(label) && <span>(« {label} » dans le document)</span>}
           <Badge variant="outline">{TYPE_LABEL[q.type]}</Badge>
           <span>{fmtPoints(q.points)} point{q.points > 1 ? "s" : ""}</span>
           <span>· {q.difficulty}</span>
@@ -381,7 +389,7 @@ export default function AttemptView({ subjectId, exerciseId, attemptId }: { subj
 
       {immediate && q.result && (
         <ol className="mt-4" aria-label="Correction de la question">
-          <ResultCard q={q} subjectId={subjectId} exerciseId={exerciseId} documentId={attempt.exercise.documentId} hideStatement />
+          <ResultCard q={q} number={numbers.get(q.position)!} subjectId={subjectId} exerciseId={exerciseId} documentId={attempt.exercise.documentId} hideStatement />
         </ol>
       )}
 
@@ -402,7 +410,7 @@ export default function AttemptView({ subjectId, exerciseId, attemptId }: { subj
         </div>
       )}
     </div>
-    <TutorPanel key={current} attemptId={attemptId} position={q.position} answer={answers[q.position] ?? null} className="lg:sticky lg:top-4" />
+    <TutorPanel key={current} attemptId={attemptId} position={q.position} label={numbers.get(q.position)!.label} answer={answers[q.position] ?? null} className="lg:sticky lg:top-4" />
     </div>
   );
 }
@@ -461,7 +469,7 @@ function LabLink({ exerciseId, position, kind }: { exerciseId: string; position:
   );
 }
 
-function ResultCard({ q, subjectId, exerciseId, documentId, comment, hideStatement, onAskTutor }: { q: AttemptQuestion; subjectId: string | null; exerciseId: string; documentId: string | null; comment?: string; hideStatement?: boolean; onAskTutor?: () => void }) {
+function ResultCard({ q, number, subjectId, exerciseId, documentId, comment, hideStatement, onAskTutor }: { q: AttemptQuestion; number: QuestionNumber; subjectId: string | null; exerciseId: string; documentId: string | null; comment?: string; hideStatement?: boolean; onAskTutor?: () => void }) {
   const r = q.result;
   const tests = (r?.detail as { tests?: TestOutcome[]; summary?: TestSummary; diagnoses?: Diagnosis[] } | undefined);
   const v = VERDICT_LABEL[r?.verdict ?? "ungraded"];
@@ -469,7 +477,7 @@ function ResultCard({ q, subjectId, exerciseId, documentId, comment, hideStateme
   return (
     <li className={cn("rounded-xl border-l-4 border bg-card p-4", v.className.split(" ")[0])}>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-semibold text-muted-foreground">Question {q.position}</span>
+        <span className="font-semibold text-muted-foreground first-letter:uppercase">{number.label}</span>
         <Badge variant="outline">{TYPE_LABEL[q.type]}</Badge>
         <Badge variant="outline" className={cn("ml-auto font-medium", v.className)}>{v.label}</Badge>
         <span className="font-semibold">{fmtPoints(r?.points)} / {fmtPoints(q.points)}</span>

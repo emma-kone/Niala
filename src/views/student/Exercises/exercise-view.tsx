@@ -22,7 +22,12 @@ const STATUS = { IN_PROGRESS: "En cours", SUBMITTED: "En correction", GRADED: "C
 export default function ExerciseView({ subjectId, exerciseId }: { subjectId: string | null; exerciseId: string }) {
   const router = useRouter();
   const base = exercisesBase(subjectId);
-  const wantsPdf = useSearchParams().get("pdf") === "1";
+  const params = useSearchParams();
+  // Demandé à la création : le sujet s'ouvre une seule fois, pas à chaque retour sur la page.
+  const [wantsPdf] = useState(params.get("pdf") === "1");
+  useEffect(() => {
+    if (wantsPdf) window.history.replaceState(null, "", window.location.pathname);
+  }, [wantsPdf]);
   const [ex, setEx] = useState<ExerciseDetail | null>(null);
   const [error, setError] = useState<{ message: string; status?: number } | null>(null);
   const [busy, setBusy] = useState(false);

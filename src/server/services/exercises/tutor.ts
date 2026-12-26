@@ -6,6 +6,7 @@ import { NIALA_PERSONA, loadStudent, studentBrief } from "@/server/ai/persona";
 import { STUDENT_LANGUAGE } from "@/server/ai/student-language";
 import { AiCallError, AiQuotaError, isAiConfigured } from "@/server/ai/provider";
 import { generateStructured } from "@/server/ai/structured";
+import { numberQuestions } from "@/server/domain/exercise-numbering";
 import { levelText } from "@/constants/academic";
 import { leaksSolution } from "@/server/services/labs/hints";
 import { ownedAttempt, languageName, type Snapshot } from "./attempts";
@@ -139,12 +140,13 @@ export async function askTutor(userId: string, attemptId: string, input: z.infer
   const previousHints = history.filter((m) => m.role === "USER" && m.kind === "hint").length;
   const level = (snap.exercise.level ? (levelText(snap.exercise.level) ?? snap.exercise.level) : null) ?? student?.profile?.field ?? null;
   const currentAnswer = input.answer !== undefined ? input.answer : (answer?.value ?? null);
+  const numbers = numberQuestions(snap.questions);
   const earlier = snap.questions
     .filter((x) => x.position < input.position)
     .slice(-PREVIOUS_QUESTIONS)
     .map((x) => {
       const given = a.answers.find((y) => y.position === x.position);
-      return `Q${x.position} : ${String(x.payload.statement).slice(0, 300)} | réponse : ${JSON.stringify(given?.value ?? null).slice(0, 300)}${given?.verdict ? ` | résultat : ${given.verdict}` : ""}`;
+      return `${numbers.get(x.position)!.label} : ${String(x.payload.statement).slice(0, 300)} | réponse : ${JSON.stringify(given?.value ?? null).slice(0, 300)}${given?.verdict ? ` | résultat : ${given.verdict}` : ""}`;
     });
   const group = q.payload.group as { title?: string; instructions?: string | null; context?: string | null } | undefined;
   const feedback = answer?.feedback as { verdict?: string; explanation?: string | null } | null | undefined;
@@ -161,7 +163,7 @@ export async function askTutor(userId: string, attemptId: string, input: z.infer
     group?.instructions ? `Consigne générale : ${wrapUntrusted("consigne", group.instructions.slice(0, 2000))}` : "",
     group?.context ? `Données de l'exercice : ${wrapUntrusted("données", group.context.slice(0, 6000))}` : "",
     earlier.length ? `Questions précédentes : ${wrapUntrusted("précédentes", earlier.join("\n"))}` : "",
-    `Question ${q.position} (${q.type}) : ${wrapUntrusted("question", JSON.stringify({ statement: q.payload.statement, options: q.payload.options, left: q.payload.left, right: q.payload.right }).slice(0, 5000))}`,
+    `Question en cours, ${numbers.get(q.position)!.label} (${q.type}) : ${wrapUntrusted("question", JSON.stringify({ statement: q.payload.statement, options: q.payload.options, left: q.payload.left, right: q.payload.right }).slice(0, 5000))}`,
     `Réponse actuelle de l'étudiant : ${wrapUntrusted("réponse", JSON.stringify(currentAnswer ?? null).slice(0, 6000))}`,
     feedback ? `Résultat de la correction : ${feedback.verdict ?? ""}. ${feedback.explanation ?? ""}` : "",
     `Corrigé ${revealed ? "" : "(CONFIDENTIEL, ne pas révéler) "}: ${wrapUntrusted("corrigé", JSON.stringify({ cle: q.answerKey, explication: q.explanation }).slice(0, 6000))}`,

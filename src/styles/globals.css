@@ -667,15 +667,14 @@ svg[data-play] .niala-streak-glow { animation: niala-streak-glow-in 1.15s ease-o
   .niala-clay-bubble { animation: none; }
 }
 
-/* ── Export PDF d'une note (cadre d'impression, toujours sur fond blanc) ── */
+/* ── PDF des notes et des exercices (mise en page invisible, toujours sur fond blanc ; voir utils/html-to-pdf.ts) ── */
 body.niala-print { background: #fff; color: #17121f; --muted: #f1eef5; --muted-foreground: #55505f; --border: #c9c3d3; --primary: #5b3a8e; padding: 0; margin: 0; }
 .niala-print-title { font-size: 1.7rem; font-weight: 700; margin-bottom: 1rem; }
 .niala-print section > * + * { margin-top: 0.35rem; }
 .niala-answer-line { height: 1.9rem; border-bottom: 1px dotted #8b8596; }
-@media print {
-  @page { margin: 16mm; }
-  body.niala-print { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .niala-print :is(h1, h2, h3) { break-after: avoid; }
-  .niala-print :is(tr, li, blockquote, section) { break-inside: avoid; }
-  .niala-print pre { white-space: pre-wrap; }
-}
+.niala-print { font-kerning: none; font-variant-ligatures: none; }
+.niala-print pre { white-space: pre-wrap; }
+.niala-markers li { position: relative; list-style: none; }
+.sf-prose .niala-marker { position: absolute; right: 100%; margin: 0 0.4em 0 0; white-space: nowrap; }
+.sf-prose .niala-marker-outline { left: 0; right: auto; }
+.niala-markers li::before { content: none !important; }
