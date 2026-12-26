@@ -20,8 +20,11 @@ if (DEMO_PASSWORD.length < 10) {
   process.exit(1);
 }
 
-const MONDAY = "2026-11-09";
 const addDays = (d: string, n: number) => new Date(new Date(`${d}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10);
+// Semaine en cours : l'agenda et le tableau de bord sont remplis quel que soit le jour des captures.
+const TODAY = new Date().toISOString().slice(0, 10);
+const WEEKDAY = (new Date(`${TODAY}T12:00:00Z`).getUTCDay() + 6) % 7;
+const MONDAY = addDays(TODAY, -WEEKDAY);
 const hm = (h: number, m = 0) => h * 60 + m;
 
 /** Contenu réaliste des questions, par matière : le faux fournisseur d'IA remplit les créneaux demandés. */
@@ -49,6 +52,14 @@ const BANK: Record<string, { qcm: [string, string[]][]; tf: [string, boolean][];
   },
 };
 
+const EXPLANATIONS: Record<string, string> = {
+  "Quelle est la complexité de la recherche dichotomique dans un tableau trié ?": "À chaque étape, la recherche compare l'élément du milieu et écarte la moitié du tableau. Il faut donc environ log₂(n) étapes : 10 comparaisons suffisent pour 1 000 éléments.",
+  "Une fonction récursive doit toujours comporter un cas de base.": "Le cas de base arrête les appels. Sans lui, la fonction s'appelle sans fin et la pile d'exécution déborde.",
+  "Une pile suit le principe ___ (dernier entré, premier sorti).": "LIFO signifie « Last In, First Out » : comme dans une pile d'assiettes, on retire toujours la dernière posée.",
+};
+
+const withExplanation = <T extends { statement: string; explanation: string }>(q: T): T => ({ ...q, explanation: EXPLANATIONS[q.statement] ?? q.explanation });
+
 function fakeProvider(subjectOf: () => string): AiProvider {
   return {
     name: "demo",
@@ -58,7 +69,7 @@ function fakeProvider(subjectOf: () => string): AiProvider {
       const slots = m ? (JSON.parse(m[1]) as { slot: number; type: string }[]) : [];
       const b = BANK[subjectOf()];
       const counters = { qcm: 0, tf: 0, fill: 0, short: 0 };
-      const questions = slots.map((s) => {
+      const questions = slots.map((s) => withExplanation((() => {
         const base = { slot: s.slot, type: s.type, concepts: [b.concepts[s.slot % b.concepts.length]], explanation: "Revoyez la partie correspondante du cours.", source: { quote: "Extrait du cours de démonstration." } };
         if (s.type === "qcm_single") {
           const [statement, options] = b.qcm[counters.qcm++ % b.qcm.length];
@@ -74,7 +85,7 @@ function fakeProvider(subjectOf: () => string): AiProvider {
         }
         const [statement, accepted] = b.short[counters.short++ % b.short.length];
         return { ...base, statement, accepted: [accepted] };
-      });
+      })()));
       return { model: "demo", text: JSON.stringify({ questions, insufficient: [] }) };
     },
   };
@@ -124,12 +135,13 @@ async function main() {
     ["Réseaux", 3, hm(9), hm(12), "Labo réseaux", "Mme Yao"],
     ["Bases de données", 4, hm(13), hm(15), "Salle A04", "M. Diabaté"],
   ];
+  if (WEEKDAY > 4) courses.push(["Mathématiques", WEEKDAY, hm(14), hm(16), "Amphi 2", "Mme N'Guessan"], ["Algorithmique", WEEKDAY, hm(16, 15), hm(18), "Salle B12", "M. Kouassi"]);
   for (const [s, day, start, end, room, teacher] of courses) {
     await createEvent(U, { subjectId: subjects[s], kind: "COURSE", date: addDays(MONDAY, day), startMinutes: start, endMinutes: end, recurrence: "WEEKLY", weekPattern: "ALL", room, teacher, force: true } as never);
   }
 
   // Tâches et devoirs.
-  for (const [title, s, type, due, priority] of [["Rendre le TP d'adressage IP", "Réseaux", "DEVOIR", addDays(MONDAY, 4), "HAUTE"], ["Réviser la récursivité", "Algorithmique", "REVISION", addDays(MONDAY, 3), "NORMALE"], ["Projet : modèle conceptuel de données", "Bases de données", "PROJET", addDays(MONDAY, 11), "HAUTE"], ["Exercices de probabilités", "Mathématiques", "DEVOIR", addDays(MONDAY, 6), "NORMALE"]] as const) {
+  for (const [title, s, type, due, priority] of [["Rendre le TP d'adressage IP", "Réseaux", "DEVOIR", addDays(TODAY, 2), "HAUTE"], ["Réviser la récursivité", "Algorithmique", "REVISION", addDays(TODAY, 1), "NORMALE"], ["Projet : modèle conceptuel de données", "Bases de données", "PROJET", addDays(TODAY, 9), "HAUTE"], ["Exercices de probabilités", "Mathématiques", "DEVOIR", addDays(TODAY, 4), "NORMALE"]] as const) {
     await createTask(U, { title, subjectId: subjects[s], type, dueDate: due, priority, status: "A_COMMENCER", estimatedMinutes: 90, requiresSubmission: type !== "REVISION", recurrence: "NONE" } as never).catch((e) => console.warn("tâche ignorée :", title, e instanceof Error ? e.message : e));
   }
 
@@ -182,6 +194,12 @@ async function main() {
   await db.conversationMessage.create({ data: { userId: U, conversationId: conv.id, role: "ASSISTANT", content: "Une fonction **récursive** est une fonction qui s'appelle elle-même pour résoudre un problème plus petit.\n\n**Exemple : la factorielle**\n\n```python\ndef factorielle(n):\n    if n == 0:        # cas de base\n        return 1\n    return n * factorielle(n - 1)\n```\n\n1. Le **cas de base** (`n == 0`) arrête les appels.\n2. Chaque appel **rapproche** du cas de base (`n - 1`).\n\nVeux-tu que je te propose un exercice pour t'entraîner ?" } });
 
   console.log(`Compte de démonstration prêt : ${DEMO_EMAIL} (mot de passe : celui de DEMO_PASSWORD).`);
+  const ids = {
+    s: await db.subject.findMany({ where: { userId: U }, select: { id: true, name: true } }),
+    a: await db.exerciseAttempt.findMany({ where: { userId: U }, orderBy: { startedAt: "asc" }, select: { id: true, exerciseId: true } }),
+    m: await db.mindMap.findFirst({ where: { userId: U }, select: { id: true, subjectId: true } }),
+  };
+  console.log(`DEMO_IDS=${JSON.stringify(ids)}`);
   await db.$disconnect();
 }
 

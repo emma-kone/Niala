@@ -157,7 +157,7 @@ Migration `20261122000000_niala_assistance_push`.
 
 `/accueil` (et `/` pour un visiteur sans session, réécrit par `src/proxy.ts`). Captures réelles d'un compte de démonstration
 fictif dans `public/accueil/`. Pour les refaire : base locale (`scripts/dev-db.mjs`), `scripts/demo/seed-demo.ts`, une
-instance `next dev` sur cette base, puis `scripts/demo/capture.mjs` (puppeteer-core + Edge/Chrome).
+instance `next dev` sur cette base, puis `scripts/demo/capture.mjs` (puppeteer-core + Edge/Chrome) ; `DEMO_IDS` est affiché par le script précédent.
 
 ## 7. Exploitation
 
