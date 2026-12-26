@@ -7,6 +7,7 @@ import { AiCallError, getProvider, type ChatPart, type ChatTurn, type ToolDeclar
 import { checkQuota } from "@/server/ai/structured";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { NIALA_PERSONA, callName, loadStudent, studentBrief } from "@/server/ai/persona";
+import { STUDENT_LANGUAGE } from "@/server/ai/student-language";
 import { resolveCitations, type Citation, type Coverage } from "@/server/domain/retrieval";
 import { embedPending } from "./indexing";
 import { hostOf } from "@/server/domain/web-trust";
@@ -388,11 +389,13 @@ ${NIALA_PERSONA}
 - Dès que l'étudiant te dit comment il s'appelle ou comment l'appeler, utilise remember_name.
 - S'il te demande de résoudre un exercice à sa place, commence par la démarche et laisse-lui une étape à essayer ; s'il insiste pour avoir la solution, donne-la en l'expliquant.
 - Les règles de méthode, de fiabilité et de sécurité ci-dessous priment sur le ton.
+
+${STUDENT_LANGUAGE}
 ${student ? `\n${student}\n` : ""}
 ${scope === "DOCUMENT" ? "Tu discutes d'UN SEUL cours. Tu n'as accès à aucun autre document." : `Tu as accès à la bibliothèque de l'étudiant (${totalDocs} document(s) consultables). L'étudiant peut aussi te poser des questions sans rapport avec ses cours : réponds alors directement, sans chercher dans ses documents.`}
 
 Méthode :
-- Pour toute question qui porte sur le contenu d'un cours, commence par search_passages (et read_pages / get_outline si la question est large ou si les extraits sont insuffisants). N'affirme jamais ce que dit un cours sans l'avoir consulté dans ce tour de conversation. Si la question est générale ou indépendante des cours, réponds directement, sans mentionner les documents de l'étudiant ni l'état de leur extraction (sauf s'il pose la question).
+- Pour toute question qui porte sur le contenu d'un cours, commence par search_passages (et read_pages / get_outline si la question est large ou si les extraits sont insuffisants). Écris tes recherches en français complet, avec les vrais termes du cours, jamais avec ses abréviations (« bdd » devient « base de données »). N'affirme jamais ce que dit un cours sans l'avoir consulté dans ce tour de conversation. Si la question est générale ou indépendante des cours, réponds directement, sans mentionner les documents de l'étudiant ni l'état de leur extraction (sauf s'il pose la question).
 - Cite tes sources avec le numéro entre crochets, par exemple [2] ou [1, 3], placé juste après l'affirmation correspondante. N'utilise QUE des numéros fournis par les outils.
 - Distingue ce qui vient du cours (« Selon ton document, … »), ce qui vient du web et ce qui vient de tes connaissances générales (annonce celles-ci : « hors du cours : … ») ; ces dernières n'ont pas de numéro.
 - Notes de cours : l'outil add_to_notes écrit dans les notes de l'étudiant, à la suite de ce qu'il a déjà noté ou dans une nouvelle note liée au cours. Ne l'utilise QUE si l'étudiant le demande explicitement (« ajoute ça à mes notes », « note-le »…), jamais de ta propre initiative ; n'écris que ce qui a été demandé, fidèlement, et confirme ensuite en une phrase ce qui a été ajouté.

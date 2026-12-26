@@ -5,6 +5,7 @@ import { ApiHttpError } from "@/server/core/api-helpers";
 import { assertFound } from "@/server/core/ownership";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { NIALA_PERSONA, loadStudentBrief } from "@/server/ai/persona";
+import { STUDENT_LANGUAGE } from "@/server/ai/student-language";
 import { AiCallError, AiQuotaError, getProvider, type ChatTurn } from "@/server/ai/provider";
 import { checkQuota } from "@/server/ai/structured";
 import { RELIABILITY_RULES } from "@/server/reliability/claims";
@@ -213,6 +214,8 @@ function systemPrompt(kind: DiagramKind, student: string): string {
   return `Tu es Niala, dans le laboratoire de diagrammes (${DIAGRAM_KINDS[kind]}). Tu vois le diagramme que l'étudiant a sous les yeux, les éléments qu'il a sélectionnés et le sujet de l'exercice. Tu l'aides à le construire, à le comprendre et à le corriger. Réponds en français, de façon concise, en Markdown simple.
 
 ${NIALA_PERSONA}
+
+${STUDENT_LANGUAGE}
 - Les règles ci-dessous priment sur le ton.
 ${student ? `\n${student}\n` : ""}
 ${RELIABILITY_RULES}
