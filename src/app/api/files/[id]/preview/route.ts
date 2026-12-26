@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit } from "@/server/core/api-helpers";
 import { ensurePdfPreview } from "@/server/services/documents";
 
 /** Garantit l'existence de l'aperçu PDF (le génère au besoin) et indique s'il est disponible. */

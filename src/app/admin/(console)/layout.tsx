@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 import { can, ROLE_LABELS, sectionsFor } from "@/server/admin/rbac";
 import { adminLoginPath, getAdmin } from "@/server/admin/session";
 import { cached } from "@/server/admin/stats/common";

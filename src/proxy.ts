@@ -27,7 +27,6 @@ const ADMIN_HOST = (process.env.ADMIN_HOST ?? "").trim().toLowerCase();
 function hasGate(req: NextRequest, slug: string): boolean {
   return cookieIsValid(req.cookies.get(GATE_COOKIE)?.value, slug);
 }
-const notFound = () => new NextResponse("Introuvable", { status: 404 });
 /** Refus de la porte secrète : la requête est réécrite vers une page inexistante, si bien que la réponse est la 404 habituelle du site (rien ne trahit un back-office). */
 const absent = (req: NextRequest) => NextResponse.rewrite(new URL("/__niala_absent__", req.url));
 

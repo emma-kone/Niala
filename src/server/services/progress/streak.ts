@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 import { computeStreak, resolveActivityDay, streakMessage, type StreakView } from "@/server/domain/streak";
 
 // ─────────────────────────────────────────────────────────────────────────────

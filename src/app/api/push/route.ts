@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { pushPublicKey, removeSubscription, saveSubscription } from "@/server/push";
 
 /** Clé publique d'abonnement (null si les notifications push ne sont pas configurées). */

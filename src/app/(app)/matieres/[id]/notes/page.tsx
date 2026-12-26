@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import SubjectNotesView from "@/features/subject-notes/notes-view";
+import SubjectNotesView from "@/views/student/Notes/notes-view";
 
 export default async function SubjectNotesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

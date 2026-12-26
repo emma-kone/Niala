@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { SQL_FIXTURES } from "@/server/labs/fixtures";
 import { runSqlFree } from "@/server/services/labs/execute";
 

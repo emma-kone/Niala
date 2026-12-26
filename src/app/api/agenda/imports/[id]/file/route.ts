@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { importFile } from "@/server/services/agenda/import";
 
 /** Document d'origine d'un import. Toujours en téléchargement : son contenu n'est jamais exécuté par le navigateur. */

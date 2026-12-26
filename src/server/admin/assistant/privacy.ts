@@ -6,7 +6,7 @@
 // Les identifiants internes (cuid) sont conservés : ils ne révèlent rien et permettent à l'IA de désigner un compte.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { hmacFor } from "@/lib/auth";
+import { hmacFor } from "@/server/core/auth";
 
 /** Clés dont la valeur identifie toujours une personne : jamais transmises au modèle. */
 const IDENTITY_KEYS = new Set(["email", "userEmail", "actorEmail", "confirmEmail", "userName", "authorName", "guestEmail", "guestName"]);

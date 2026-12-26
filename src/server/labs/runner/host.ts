@@ -259,10 +259,6 @@ async function runBatch<S extends { id: string }, R extends { id: string; status
   }
 }
 
-export function isExecutable(language: string): language is Engine {
-  return ["javascript", "typescript", "python", "sql"].includes(language);
-}
-
 export function runCodeCases(language: "javascript" | "typescript" | "python", code: string, cases: CodeCaseSpec[], limits: Partial<RunLimits> = {}) {
   const lim = { ...DEFAULT_LIMITS, ...limits };
   const engine = language === "python" ? "python" : "javascript";

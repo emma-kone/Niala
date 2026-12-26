@@ -1,5 +1,5 @@
-import { clientIp, handle, limitDurable, readJson } from "@/lib/api-helpers";
-import { appOrigin } from "@/lib/app-origin";
+import { clientIp, handle, limitDurable, readJson } from "@/server/core/api-helpers";
+import { appOrigin } from "@/server/core/app-origin";
 import { submitGuestRequest } from "@/server/admin/support";
 
 /** Assistance sans compte, depuis la page de connexion : la demande arrive à l'équipe, les réponses partent par e-mail. */

@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit } from "@/server/core/api-helpers";
 import { finalizeUpload } from "@/server/services/documents";
 
 /** Étape 3 de l'import : contrôle du fichier reçu, extraction et indexation. */

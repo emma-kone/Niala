@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { isAiConfigured } from "@/server/ai/provider";
 import { maxQuestions } from "@/server/domain/exercise-model";
 import { detectDocumentKind } from "@/server/domain/exercise-source";

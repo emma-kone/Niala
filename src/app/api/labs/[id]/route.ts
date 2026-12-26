@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { deleteWorkspace, getWorkspace, updateWorkspace } from "@/server/services/labs/labs";
 
 type Ctx = { params: Promise<{ id: string }> };

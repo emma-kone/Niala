@@ -3,25 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
-import { api } from "@/lib/client-api";
-import { STREAK_KEY } from "@/features/streak/use-streak";
-import { cn } from "@/lib/utils";
-import { routes } from "@/config/routes";
-import { forgetModuleView, rememberModuleView } from "@/lib/module-memory";
+import { api } from "@/services/api";
+import { STREAK_KEY } from "@/components/streak/use-streak";
+import { cn } from "@/utils/cn";
+import { FEATURES } from "@/constants/features";
+import { routes } from "@/constants/routes";
+import { forgetModuleView, rememberModuleView } from "@/utils/module-memory";
 import { useAppStore } from "@/store/app-store";
 import { AuthGuard } from "@/components/layout/auth-guard";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { FloatingToolbar, useToolbarVisible } from "@/components/layout/floating-toolbar";
-import { useCourseReminders } from "@/features/agenda/use-course-reminders";
-import { useRevisionReminder } from "@/features/settings/use-revision-reminder";
-import { SETTINGS_KEY, useSettings } from "@/features/settings/use-settings";
+import { useCourseReminders } from "@/views/student/Agenda/use-course-reminders";
+import { useRevisionReminder } from "@/views/student/Settings/use-revision-reminder";
+import { SETTINGS_KEY, useSettings } from "@/views/student/Settings/use-settings";
 import { ContextHintLayer } from "@/components/context-hint";
-import { StudentTracking } from "@/features/support/student-tracking";
+import { StudentTracking } from "./student-tracking";
 import { ProductTour } from "@/components/tour/product-tour";
 import { ProfileRequiredModal } from "@/components/layout/profile-required-modal";
 import { AgentLauncher } from "@/components/ai-agent/agent-launcher";
-import { STUDENT_TOUR, STUDENT_TOUR_ID } from "@/features/tour/steps";
+import { STUDENT_TOUR, STUDENT_TOUR_ID } from "@/constants/tour-steps";
 import { applyTextSize, isThemeChoice, useTheme } from "@/components/theme/theme-provider";
 import type { SessionBootstrap } from "@/server/services/session";
 
@@ -64,7 +65,7 @@ function Shell({ children, initial }: { children: React.ReactNode; initial: Sess
   const setAuthenticated = useAppStore((s) => s.setAuthenticated);
   const { syncTheme } = useTheme();
   const { settings } = useSettings();
-  useCourseReminders(settings?.notifyActivities ?? false);
+  useCourseReminders(FEATURES.agenda && (settings?.notifyActivities ?? false));
   useRevisionReminder(settings?.notifyRevision ?? false);
 
   useEffect(() => {
@@ -83,8 +84,8 @@ function Shell({ children, initial }: { children: React.ReactNode; initial: Sess
       <div className="flex h-dvh overflow-hidden bg-[var(--shell)]">
         <ContextHintLayer />
         <StudentTracking />
-        <ProductTour tourId={STUDENT_TOUR_ID} version={1} userKey={user?.id ?? "anonyme"} steps={STUDENT_TOUR} />
-        <AgentLauncher />
+        {FEATURES.studentTour && <ProductTour tourId={STUDENT_TOUR_ID} version={1} userKey={user?.id ?? "anonyme"} steps={STUDENT_TOUR} />}
+        {FEATURES.clay && <AgentLauncher />}
         <ProfileRequiredModal user={user} />
         <SidebarNav user={user} onLogout={logout} />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:py-3 lg:pr-3">

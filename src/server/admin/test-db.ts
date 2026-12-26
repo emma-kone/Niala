@@ -16,7 +16,7 @@ export async function startTestDb() {
   process.env.DATABASE_URL = `postgresql://postgres:postgres@127.0.0.1:${port}/postgres?connection_limit=1&pgbouncer=true`;
   process.env.DIRECT_URL = process.env.DATABASE_URL;
   process.env.AUTH_SECRET = "test-secret-test-secret-test-secret-123456";
-  const { db } = await import("@/lib/db");
+  const { db } = await import("@/server/core/db");
   return {
     db,
     async stop() {

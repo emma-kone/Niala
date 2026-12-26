@@ -1,9 +1,9 @@
 import { z } from "zod";
 import type { ErrorCategory, LabKind, LabMode, Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { assertFound } from "@/lib/ownership";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { assertFound } from "@/server/core/ownership";
 import { classify, languageOf, parseCodeTests, sqlErrorReason, sqlSpecSchema, type CodeTest, type Diagnosis, type SqlSpec, type TestOutcome, type TestSummary, EDIT_ONLY_LANGUAGES, editOnlyLanguageOf } from "@/server/domain/lab-tests";
 import type { CodeCaseResult } from "@/server/labs/runner/host";
 import { SQL_FIXTURES } from "@/server/labs/fixtures";
@@ -44,8 +44,6 @@ interface FileJson {
   language: string;
   content: string;
 }
-
-const fileSchema = z.object({ name: text(60), language: text(20), content: z.string().max(MAX_CODE) });
 
 const DEFAULT_FILE: Record<string, { name: string; content: string }> = {
   python: { name: "main.py", content: "# Écrivez votre code Python ici\nprint('Bonjour')\n" },

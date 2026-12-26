@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { db, type DbTx } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db, type DbTx } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { requireSubject } from "@/server/services/folders";
 import {
   annotationDoc,

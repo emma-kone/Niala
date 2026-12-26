@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { capabilities, execLanguage, runCodeFree } from "@/server/services/labs/execute";
 
 // Route de compatibilité pour la vue de session V1 (supprimée en phase 9). Les laboratoires utilisent /api/labs.

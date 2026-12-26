@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Captures d'écran des modules pour la page d'accueil, prises sur le compte de DÉMONSTRATION d'une instance locale.
 //   1. node scripts/dev-db.mjs (base locale)  2. npx tsx scripts/demo/seed-demo.ts  3. next dev -p 3100 sur cette base
-//   4. DEMO_PASSWORD=<le même qu'à l'étape 2> node scripts/demo/capture.mjs [http://localhost:3100]   (nécessite puppeteer-core et Microsoft Edge ou Chrome)
+//   4. DEMO_PASSWORD=<le même qu'à l'étape 2> DEMO_IDS='<affiché à l'étape 2>' node scripts/demo/capture.mjs [http://localhost:3100]   (nécessite puppeteer-core et Microsoft Edge ou Chrome)
 // Les images sont écrites dans public/accueil/.
 // ─────────────────────────────────────────────────────────────────────────────
 import { existsSync, mkdirSync } from "node:fs";
@@ -29,11 +29,13 @@ const PAGES = [
   ["agenda", "/agenda"],
   ["exercices", "/exercices"],
   ["correction", ID.a?.[0] ? `/exercices/${ID.a[0].exerciseId}/tentatives/${ID.a[0].id}` : null],
+  ["exercice-pdf", ID.a?.[0] ? `/exercices/${ID.a[0].exerciseId}?pdf=1` : null],
   ["assistant", "/assistant"],
   ["carte-mentale", ID.m ? `/matieres/${ID.m.subjectId}/cartes/${ID.m.id}` : null],
   ["notes", "/notes"],
   ["progression", "/progression"],
   ["labo-code", "/code"],
+  ["labo-diagrammes", "/diagrammes"],
 ].filter(([, p]) => p);
 
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ["--no-sandbox", "--lang=fr-FR"] });

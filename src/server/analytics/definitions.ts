@@ -79,6 +79,9 @@ export const MODULES = {
   profile: "Profil",
 } as const;
 export type ModuleKey = keyof typeof MODULES;
+/** Dossier d'interface de chaque module (src/views/student/…), cité dans les fiches d'anomalies du back-office. */
+const MODULE_VIEWS: Partial<Record<ModuleKey, string>> = { code: "Labs", sql: "Labs", diagram: "Diagrams", assistant: "Chat", documents: "Reader" };
+export const moduleViewDir = (m: string) => `src/views/student/${MODULE_VIEWS[m as ModuleKey] ?? m.charAt(0).toUpperCase() + m.slice(1)}/`;
 export const isModule = (v: unknown): v is ModuleKey => typeof v === "string" && v in MODULES;
 
 export const CATEGORIES = {
@@ -129,7 +132,6 @@ export const REQUEST_TYPES = {
   ASSISTANCE: "Demande d'assistance",
   OTHER: "Autre",
 } as const;
-export type RequestType = keyof typeof REQUEST_TYPES;
 
 export const REQUEST_STATUSES = {
   RECEIVED: "Reçue",
@@ -162,7 +164,5 @@ export const ROADMAP_STATUSES = {
   DEPLOYED: "Déployée",
   REJECTED: "Non retenue",
 } as const;
-export type RoadmapStatus = keyof typeof ROADMAP_STATUSES;
 
 export const ACCOUNT_STATUSES = { ACTIVE: "Actif", SUSPENDED: "Suspendu", DISABLED: "Désactivé", DELETED: "Supprimé (anonymisé)" } as const;
-export type AccountStatus = keyof typeof ACCOUNT_STATUSES;

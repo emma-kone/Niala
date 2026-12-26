@@ -1,6 +1,6 @@
 import webpush from "web-push";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Notifications push (navigateur, Android, iPhone avec l'app ajoutée à l'écran d'accueil) : elles arrivent même quand

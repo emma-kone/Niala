@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { AiCallError, AiQuotaError, AiUnavailableError } from "@/server/ai/provider";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { generateStructured } from "@/server/ai/structured";

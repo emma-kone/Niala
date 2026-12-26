@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Journal d'audit : chaque action sensible du back-office y est consignée (qui, quoi, quand, sur quoi, résultat).

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { ApiHttpError, handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { ApiHttpError, handle, readJson } from "@/server/core/api-helpers";
 import { setWeekSwap } from "@/server/services/agenda/agenda";
 import { setActiveSchedule } from "@/server/services/agenda/import";
 

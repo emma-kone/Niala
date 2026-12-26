@@ -108,7 +108,7 @@ model StudentProfile {
   userId      String   @unique
   category    String? // ESATIC | OTHER_SCHOOL | TESTER
   institution String?
-  fieldCode   String? // code de la filière ESATIC (référentiel src/config/academic.ts) ; null ailleurs
+  fieldCode   String? // code de la filière ESATIC (référentiel src/constants/academic.ts) ; null ailleurs
   field       String? // intitulé de la filière ou spécialité
   className   String? // classe saisie librement (ex. « DASI 3 »)
   level       String? // BTS1 | BTS2 | L1 | L2 | L3 | M1 | M2 | AUTRE

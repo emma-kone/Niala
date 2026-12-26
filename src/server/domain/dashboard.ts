@@ -92,7 +92,7 @@ export function pickHighlight(i: HighlightInput): Highlight {
   if (next) return { kind: "course_later", eyebrow: "Prochain cours", title: next.title, detail: `${span(next)}${where(next)}`, href: agenda, cta: "Voir l'agenda" };
   if (i.mastery !== null) return { kind: "progress", eyebrow: "Votre progression", title: `${Math.round(i.mastery * 100)} % de maîtrise estimée`, detail: "Calculée sur les notions pour lesquelles vous avez assez de résultats.", href: "/progression", cta: "Voir le détail" };
   if (i.hasSubjects) return { kind: "start", eyebrow: "Pour commencer", title: "Ouvrez un cours ou faites un exercice", detail: "Niala construira vos priorités à partir de votre travail réel.", href: "/matieres", cta: "Voir mes matières" };
-  return { kind: "start", eyebrow: "Bienvenue", title: "Créez votre première matière", detail: "Importez vos cours et votre emploi du temps : ce tableau de bord se construira avec eux.", href: "/matieres", cta: "Créer une matière" };
+  return { kind: "start", eyebrow: "Bienvenue", title: "Créez votre première matière", detail: "Importez vos cours : ce tableau de bord se construira avec eux.", href: "/matieres", cta: "Créer une matière" };
 }
 
 export interface Suggestion {

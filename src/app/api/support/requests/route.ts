@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { ApiHttpError, handle, limit } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { ApiHttpError, handle, limit } from "@/server/core/api-helpers";
 import { listMyRequests, submitRequest, type UploadedFile } from "@/server/admin/support";
 
 export async function GET() {

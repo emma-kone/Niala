@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { AiCallError, getProvider, type ChatPart, type ChatTurn, type ToolDeclaration } from "@/server/ai/provider";
 import { checkQuota } from "@/server/ai/structured";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
@@ -352,8 +352,6 @@ function coverageText(docs: { doc: DocInfo; cov: Coverage }[]): string {
     })
     .join("\n");
 }
-
-export type ChatLang = "fr";
 
 /** L'assistant répond dans la langue de l'étudiant : le français par défaut, ou celle de sa question. */
 function languageRule(): string {

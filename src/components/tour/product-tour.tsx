@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 import { TOUR_EVENT, keepVisibleSteps, placePopover, storageKey, type Box, type TourStep } from "@/components/tour/tour-logic";
 
 // Visite guidée (Product Tour) : met en lumière les éléments de l'interface, un par un.

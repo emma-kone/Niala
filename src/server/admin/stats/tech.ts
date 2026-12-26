@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 // Statistiques : client non filtré, les contenus supprimés par les étudiants restent comptés.
-import { dbAll as db } from "@/lib/db";
+import { dbAll as db } from "@/server/core/db";
 import { audit } from "@/server/admin/audit";
 import { getSetting } from "@/server/admin/settings";
 import { bucketSql, cached, clearStatsCache, fillSeries, n, periodKey, ratio, round1, type Period } from "@/server/admin/stats/common";
@@ -192,10 +192,6 @@ export async function evaluateAlerts(force = false): Promise<void> {
 
 export async function listAlerts(limit = 30) {
   return db.adminAlert.findMany({ orderBy: [{ status: "asc" }, { createdAt: "desc" }], take: limit });
-}
-
-export async function openAlertCount() {
-  return db.adminAlert.count({ where: { status: "OPEN" } });
 }
 
 export async function resolveAlert(actor: { id: string; email: string }, id: string) {

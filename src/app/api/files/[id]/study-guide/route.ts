@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { GRANULARITIES, generateGuide, listGuides } from "@/server/services/analysis/study-guide";
 
 // Une fiche par partie demande plusieurs appels au modèle.

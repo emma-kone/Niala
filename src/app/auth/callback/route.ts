@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { setLinkCookie, setSessionCookie } from "@/lib/auth";
-import { clientIp, limitDurable } from "@/lib/api-helpers";
-import { createClient } from "@/lib/supabase/server";
+import { setLinkCookie, setSessionCookie } from "@/server/core/auth";
+import { clientIp, limitDurable } from "@/server/core/api-helpers";
+import { createClient } from "@/server/core/supabase";
 import { GoogleSignInError, type GoogleProfile, googleProfileOf, signInWithGoogle } from "@/server/services/accounts";
 import { cookies } from "next/headers";
 import { loginAdminWithGoogle } from "@/server/admin/auth";

@@ -4,16 +4,16 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Monitor, Moon, Sun, UserRound, type LucideIcon } from "lucide-react";
-import { api } from "@/lib/client-api";
-import { routes } from "@/config/routes";
-import { cn } from "@/lib/utils";
+import { api } from "@/services/api";
+import { routes } from "@/constants/routes";
+import { cn } from "@/utils/cn";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme, type ThemeChoice } from "@/components/theme/theme-provider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AppUser } from "@/store/app-store";
-import { PROFILE_KEY, fetchProfile, profileSummary } from "@/features/profile/types";
-import { UserAvatar } from "@/features/profile/user-avatar";
+import { PROFILE_KEY, fetchProfile, profileSummary } from "@/views/student/Profile/types";
+import { UserAvatar } from "@/components/user-avatar";
 
 const THEMES: { value: ThemeChoice; label: string; icon: LucideIcon }[] = [
   { value: "light", label: "Clair", icon: Sun },
@@ -30,7 +30,7 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Compte de l'étudiant : résumé de son profil, thème et accès à « Mon profil » et aux paramètres. */
+/** Compte de l'étudiant : résumé de son profil, thème et accès à « Mon profil », aux paramètres et aux suggestions. */
 export function AccountMenu({ user, collapsed = false, onNavigate }: { user: AppUser | null; collapsed?: boolean; onNavigate?: () => void }) {
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
@@ -106,9 +106,11 @@ export function AccountMenu({ user, collapsed = false, onNavigate }: { user: App
           <Link href={routes.profile} onClick={close} className="flex items-center justify-between rounded-2xl bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">
             <span className="flex items-center gap-2"><UserRound className="h-4 w-4" aria-hidden /> Mon profil</span> <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
-          <Link href={routes.settings} onClick={close} className="flex items-center justify-between rounded-2xl bg-muted/60 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted">
-            Paramètres <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
+          {[{ href: routes.settings, label: "Paramètres" }, { href: routes.suggestions, label: "Suggestions et aide" }].map((l) => (
+            <Link key={l.href} href={l.href} onClick={close} className="flex items-center justify-between rounded-2xl bg-muted/60 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted">
+              {l.label} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+          ))}
         </div>
       </PopoverContent>
     </Popover>

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { deleteMap, getMap, renameMap, saveMap } from "@/server/services/maps";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {

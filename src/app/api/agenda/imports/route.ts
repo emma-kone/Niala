@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { ApiHttpError, handle, limit } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { ApiHttpError, handle, limit } from "@/server/core/api-helpers";
 import { listImports, startImport } from "@/server/services/agenda/import";
 
 // La lecture d'un document par le modèle peut durer plus d'une minute.

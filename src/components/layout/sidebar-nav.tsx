@@ -1,14 +1,14 @@
 "use client";
 
-import { NavLink } from "@/components/layout/nav-link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 import { NialaLogo, NialaMark } from "@/components/brand/niala-logo";
 import { AccountMenu } from "@/components/layout/account-menu";
-import { NAV_GROUPS, isNavActive } from "@/config/navigation";
-import { cn } from "@/lib/utils";
-import { StreakBadge } from "@/features/streak/streak-badge";
+import { NavList } from "@/components/layout/nav-list";
+import { FEATURES } from "@/constants/features";
+import { cn } from "@/utils/cn";
+import { StreakBadge } from "@/components/streak/streak-badge";
 import type { AppUser } from "@/store/app-store";
 
 interface SidebarNavProps {
@@ -64,41 +64,11 @@ export function SidebarNav({ user, onLogout }: SidebarNavProps) {
         {collapsed ? <NialaMark size="md" tone="accent" /> : <NialaLogo size="md" tone="accent" className="gap-2" />}
       </div>
 
-      <nav className="flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-2.5 pb-3">
-        {NAV_GROUPS.map((group, n) => (
-          <div key={group.label}>
-            {n > 0 && <div className="mx-2 mb-3 border-t border-sidebar-border" aria-hidden />}
-            {!collapsed && <p className="mb-1.5 px-3 text-[11px] text-sidebar-foreground/70">{group.label}</p>}
-            <ul className="space-y-0.5">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = isNavActive(pathname, item);
-                return (
-                  <li key={item.href}>
-                    <NavLink
-                      href={item.href}
-                      prefetch
-                      aria-current={active ? "page" : undefined}
-                      aria-label={collapsed ? item.label : undefined}
-                      title={collapsed ? item.label : undefined}
-                      className={cn(
-                        "relative flex items-center gap-2.5 rounded-xl py-2 text-[13px] transition-colors",
-                        collapsed ? "justify-center px-2" : "px-2.5",
-                        active ? "niala-nav-active bg-[var(--nav-active)] font-medium text-[var(--nav-active-foreground)]" : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground",
-                      )}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                    </NavLink>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 pb-3">
+        <NavList pathname={pathname} collapsed={collapsed} />
       </nav>
 
-      <StreakBadge collapsed={collapsed} className="mx-2 mb-2" />
+      {FEATURES.streak && <StreakBadge collapsed={collapsed} className="mx-2 mb-2" />}
       <div className={cn("mx-2 mb-3 flex items-center gap-1.5 rounded-[38px] bg-sidebar-accent p-2", collapsed && "flex-col")}>
         <AccountMenu user={user} collapsed={collapsed} />
         <button type="button" onClick={onLogout} aria-label="Se déconnecter" title="Se déconnecter" className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-border hover:text-sidebar-foreground">

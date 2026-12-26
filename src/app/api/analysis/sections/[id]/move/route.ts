@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { moveSection } from "@/server/services/analysis/analysis-edit";
 
 const schema = z.object({ direction: z.enum(["up", "down", "indent", "outdent"]) });

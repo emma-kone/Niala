@@ -1,6 +1,6 @@
-import { dbAll as db } from "@/lib/db";
+import { dbAll as db } from "@/server/core/db";
 import { cached, n } from "@/server/admin/stats/common";
-import { MODULES } from "@/server/analytics/definitions";
+import { MODULES, moduleViewDir } from "@/server/analytics/definitions";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Anomalies de la plateforme : routes lentes, erreurs récurrentes, échecs d'IA, imports en erreur, alertes ouvertes et
@@ -288,7 +288,7 @@ async function compute(days: number): Promise<AnomalyReport> {
           title: `Chargement lent côté étudiant : ${label}`,
           summary: `75 % des chargements prennent moins de ${ms(p75)}.`,
           evidence: [`${n(p.c)} chargements mesurés dans le navigateur · p75 ${ms(p75)} (seuil : 4 s)`],
-          files: p.module ? [`src/app/(app)/${p.module}/`, `src/features/${p.module}/`] : ["src/app/(app)/"],
+          files: [p.module ? moduleViewDir(p.module) : "src/app/(app)/"],
           goal: `p75 du chargement du module « ${label} » sous 2,5 s.`,
           steps: ["Mesurer : poids du JavaScript chargé, requêtes déclenchées au montage, rendu serveur contre rendu client.", "Charger à la demande les composants lourds (import dynamique), précharger les données de la page depuis le serveur, éviter les cascades de requêtes.", "Afficher le squelette de la page aussitôt et conserver les données déjà vues pendant l'actualisation en arrière-plan."],
         },
@@ -331,7 +331,7 @@ async function compute(days: number): Promise<AnomalyReport> {
           title: `${count} ${kind} signalés : ${mod}`,
           summary: `${n(r.users)} étudiant(s) concerné(s), demandes encore ouvertes.`,
           evidence: [`${count} demandes ouvertes (${kind}) sur ${days} jours, module : ${mod}`, `${n(r.users)} étudiant(s) distinct(s)`, "Détail et messages : rubrique « Suggestions et demandes » du back-office."],
-          files: r.module ? [`src/features/${r.module}/`, `src/app/(app)/${r.module}/`] : [],
+          files: r.module ? [moduleViewDir(r.module)] : [],
           goal: "Chaque problème signalé est reproduit, corrigé ou expliqué, et les demandes concernées sont mises à jour.",
           steps: ["Lire les demandes ouvertes de ce type dans le back-office et regrouper celles qui décrivent le même défaut.", "Reproduire chaque défaut dans le module concerné et corriger la cause.", "Répondre aux étudiants et passer les demandes à « Résolue » une fois le correctif déployé."],
         },

@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { conceptPatchSchema, deleteConceptSource, updateConceptSource } from "@/server/services/analysis/analysis-edit";
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {

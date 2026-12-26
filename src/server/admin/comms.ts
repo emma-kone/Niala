@@ -1,10 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { hmacFor } from "@/lib/auth";
-import { db, dbAll } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { hmacFor } from "@/server/core/auth";
+import { db, dbAll } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
 import { audit } from "@/server/admin/audit";
 import type { AdminUser } from "@/server/admin/session";
 import { getSetting } from "@/server/admin/settings";
@@ -26,7 +26,6 @@ export const audienceSchema = z.object({
 export type Audience = z.infer<typeof audienceSchema>;
 
 export const channelsSchema = z.object({ email: z.boolean().default(false), push: z.boolean().default(false) }).default({ email: false, push: false });
-export type Channels = z.infer<typeof channelsSchema>;
 
 export const announcementSchema = z.object({
   kind: z.enum(KIND_KEYS),

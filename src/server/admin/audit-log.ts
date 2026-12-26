@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 
 export const AUDIT_PAGE_SIZE = 40;
 

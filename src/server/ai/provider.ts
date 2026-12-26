@@ -1,5 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Fournisseur IA : interface minimale + implémentations Google Gemini (principal) et Anthropic (repli).
+// Fournisseur IA : interface minimale + implémentations Google Gemini, Anthropic (repli) et OpenRouter (facultatif :
+// passe devant Gemini pour les textes structurés quand AI_PROVIDER vaut « openrouter »).
 // La clé (GEMINI_API_KEY) n'est lue que côté serveur, envoyée dans l'en-tête x-goog-api-key, et n'apparaît
 // jamais dans une URL, un message d'erreur ou un journal.
 // Aucun appel IA ne se fait en dehors de cette couche (ni dans les composants React,
@@ -362,6 +363,55 @@ export function anthropicProvider(apiKey: string, model: string): AiProvider {
   };
 }
 
+export const DEFAULT_OPENROUTER_MODEL = "z-ai/glm-5.3:free";
+/** Un modèle gratuit saturé répond lentement : au-delà, Gemini prend le relais. */
+const OPENROUTER_TIMEOUT_MS = 45_000;
+/** Après un échec, OpenRouter est laissé de côté pendant ce temps plutôt que de ralentir chaque demande. */
+const OPENROUTER_COOLDOWN_MS = 60_000;
+/** GLM-5.3 raisonne toujours avant de répondre : cette part s'ajoute au budget de la réponse. */
+const REASONING_TOKENS = 4_000;
+let openRouterPausedUntil = 0;
+
+/** Modèle servi par OpenRouter (API compatible OpenAI), texte seul. Un seul essai : le repli est immédiat. */
+export function openRouterProvider(apiKey: string, model: string): AiProvider {
+  return {
+    name: "openrouter",
+    model,
+    async complete({ system, user, maxTokens, temperature, signal, json }) {
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model,
+            max_tokens: maxTokens + REASONING_TOKENS,
+            temperature,
+            reasoning: { effort: "low", exclude: true },
+            messages: [{ role: "system", content: system }, { role: "user", content: user }],
+            ...(json ? { response_format: { type: "json_object" } } : {}),
+          }),
+          signal: AbortSignal.any([signal, AbortSignal.timeout(OPENROUTER_TIMEOUT_MS)]),
+        });
+        const data = await res.json().catch((e) => {
+          if (isAbort(e)) throw e;
+          return null;
+        });
+        const error = data?.error;
+        if (!res.ok || error) throw new AiCallError(error?.message ?? `HTTP ${res.status}`, kindOfStatus(res.ok ? Number(error?.code) || 500 : res.status));
+        const choice = data?.choices?.[0];
+        const text = typeof choice?.message?.content === "string" ? choice.message.content : "";
+        if (!text.trim()) throw new AiCallError("Réponse vide.", "empty");
+        return { text, model: data.model ?? model, truncated: choice.finish_reason === "length" };
+      } catch (e) {
+        openRouterPausedUntil = Date.now() + OPENROUTER_COOLDOWN_MS;
+        if (e instanceof AiCallError) throw e;
+        if (isAbort(e)) throw new AiCallError("Délai dépassé.", "timeout");
+        throw new AiCallError(e instanceof Error ? e.message : "Erreur réseau", "network");
+      }
+    },
+  };
+}
+
 let override: AiProvider | null | undefined;
 
 /** RÉSERVÉ AUX TESTS : injecte un faux fournisseur (jamais utilisé en production). */
@@ -384,7 +434,7 @@ export const DEFAULT_GEMINI_FALLBACK_MODELS = "gemini-3.6-flash";
 
 /**
  * Modèles de repli, essayés dans l'ordre quand le modèle principal est surchargé, limité en débit ou trop lent.
- * Même fournisseur et même clé que le modèle principal : aucune donnée ne part chez un autre prestataire.
+ * Même fournisseur et même clé que Gemini.
  * GEMINI_FALLBACK_MODELS (liste séparée par des virgules) ; valeur vide ou « none » : aucun repli.
  */
 export function getFallbackProviders(): AiProvider[] {
@@ -395,6 +445,19 @@ export function getFallbackProviders(): AiProvider[] {
   const raw = process.env.GEMINI_FALLBACK_MODELS ?? DEFAULT_GEMINI_FALLBACK_MODELS;
   const models = raw.split(",").map((m) => m.trim()).filter((m) => m && m.toLowerCase() !== "none" && m !== primary);
   return [...new Set(models)].map((m) => geminiProvider(gemini, m));
+}
+
+/**
+ * Modèles essayés dans l'ordre pour un texte structuré (génération, correction, analyse). OpenRouter passe en premier s'il
+ * est activé, sauf pour un fichier joint, qu'il ne lit pas. Chat, laboratoires et vecteurs passent toujours par Gemini.
+ */
+export function getStructuredChain(withAttachment = false): AiProvider[] {
+  const main = getProvider();
+  if (!main) return [];
+  const chain = [main, ...getFallbackProviders()];
+  const key = process.env.OPENROUTER_API_KEY?.trim();
+  const active = override === undefined && process.env.AI_PROVIDER?.trim().toLowerCase() === "openrouter" && key && !withAttachment && Date.now() >= openRouterPausedUntil;
+  return active ? [openRouterProvider(key, process.env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL), ...chain] : chain;
 }
 
 export const isAiConfigured = () => getProvider() !== null;

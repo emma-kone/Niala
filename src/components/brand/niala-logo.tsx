@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 /**
  * Logo de Niala : le nom « Niala » et le symbole « NL », tous deux en MuseoModerno

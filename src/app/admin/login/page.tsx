@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { AdminLoginView } from "@/features/admin/login-view";
+import { AdminLoginView } from "@/views/admin/Login/login-view";
 import { getAdmin } from "@/server/admin/session";
 import { landingFor } from "@/server/admin/rbac";
 

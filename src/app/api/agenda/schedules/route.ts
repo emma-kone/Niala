@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { createSchedule } from "@/server/services/agenda/import";
 
 /** Crée un emploi du temps vide, à remplir à la main (cours, pauses, plages). */

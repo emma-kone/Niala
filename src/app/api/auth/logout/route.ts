@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { clearSessionCookie, getCurrentUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { clearSessionCookie, getCurrentUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { track } from "@/server/analytics/track";
 
 export async function POST() {

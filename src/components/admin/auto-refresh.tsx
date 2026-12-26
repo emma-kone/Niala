@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 // Actualisation des données en arrière-plan : la page n'est pas rechargée, seules les données serveur sont relues
 // (router.refresh conserve l'état local, les saisies et la position de défilement). Elle ne tourne que lorsque l'onglet est

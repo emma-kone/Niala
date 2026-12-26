@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import SubjectFilesView from "@/features/subject-files/files-view";
+import SubjectFilesView from "@/views/student/Files/files-view";
 
 export default async function SubjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

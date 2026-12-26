@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit } from "@/server/core/api-helpers";
 import { recomputeMastery, refreshRecommendations } from "@/server/services/progress/progress";
 
 /** Recalcule la maîtrise depuis les preuves (réponses corrigées, tests) puis les recommandations. */

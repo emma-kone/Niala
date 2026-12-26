@@ -1,5 +1,5 @@
-import { hmacFor } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { hmacFor } from "@/server/core/auth";
+import { db } from "@/server/core/db";
 import type { Prisma } from "@prisma/client";
 import type { EventType, ModuleKey } from "@/server/analytics/definitions";
 

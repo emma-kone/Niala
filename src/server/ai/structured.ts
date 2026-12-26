@@ -1,7 +1,7 @@
 import type { ZodType } from "zod";
-import { db } from "@/lib/db";
+import { db } from "@/server/core/db";
 import { parseJsonDetailed } from "./json";
-import { AiCallError, AiQuotaError, AiUnavailableError, getFallbackProviders, getProvider, isTransientAiFailure, type AiFailureKind, type AiProvider, type CompletionResult } from "./provider";
+import { AiCallError, AiQuotaError, AiUnavailableError, getStructuredChain, isTransientAiFailure, type AiFailureKind, type AiProvider, type CompletionResult } from "./provider";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Appel IA à sortie STRUCTURÉE : quota, délai, journal, validation stricte (zod).
@@ -9,7 +9,7 @@ import { AiCallError, AiQuotaError, AiUnavailableError, getFallbackProviders, ge
 //
 // Ce qui est fait pour qu'une demande aboutisse malgré les défaillances courantes d'un modèle :
 //  - surcharge, débit dépassé, délai, réseau : nouveaux essais à délai croissant (provider.ts), puis repli sur un autre
-//    modèle (getFallbackProviders) avec un délai neuf ;
+//    modèle (getStructuredChain) avec un délai neuf ;
 //  - JSON abîmé (barres obliques des formules, saut de ligne brut, virgule finale) : réparé localement, sans nouvel appel ;
 //  - réponse coupée par la limite de longueur : la partie complète est conservée, et un nouvel essai est fait avec un
 //    budget de sortie doublé ; s'il échoue, la partie conservée est renvoyée plutôt que rien ;
@@ -88,7 +88,8 @@ async function completeWithFallback(chain: AiProvider[], args: CallArgs): Promis
       return { res, note: i > 0 ? `Repli sur ${provider.model} : ${chain[0].model} indisponible (${first instanceof Error ? first.message : "échec"})`.slice(0, 300) : undefined };
     } catch (e) {
       first ??= e;
-      if (!isTransientAiFailure(e) || i === chain.length - 1) throw first;
+      // Un échec d'OpenRouter, quel qu'il soit (modèle retiré, crédit épuisé), ne doit jamais priver l'étudiant de Gemini.
+      if (i === chain.length - 1 || (!isTransientAiFailure(e) && provider.name !== "openrouter")) throw provider.name === "openrouter" ? e : first;
       console.warn(`[AI] ${provider.model} : ${e instanceof Error ? e.message : "échec"} — repli sur ${chain[i + 1].model}`);
     }
   }
@@ -96,11 +97,10 @@ async function completeWithFallback(chain: AiProvider[], args: CallArgs): Promis
 }
 
 export async function generateStructured<T>(req: StructuredRequest<T>): Promise<StructuredResult<T>> {
-  const provider = getProvider();
-  if (!provider) throw new AiUnavailableError();
+  const chain = getStructuredChain(!!req.attachment);
+  if (!chain.length) throw new AiUnavailableError();
   await checkQuota(req.userId);
 
-  const chain = [provider, ...getFallbackProviders()];
   const op = `${req.op}@${req.promptVersion}`;
   const system = `${req.system}\n\nRéponds UNIQUEMENT avec un JSON valide, sans texte autour ni bloc de code.`;
   let user = req.user;
@@ -114,12 +114,12 @@ export async function generateStructured<T>(req: StructuredRequest<T>): Promise<
     let res: CompletionResult;
     let note: string | undefined;
     try {
-      ({ res, note } = await completeWithFallback(chain, { system, user, maxTokens, temperature: req.temperature ?? 0.1, timeoutMs: req.timeoutMs ?? DEFAULT_TIMEOUT_MS, attachment: req.attachment }));
+      ({ res, note } = await completeWithFallback(attempt === 0 ? chain : chain.filter((p) => p.name !== "openrouter"), { system, user, maxTokens, temperature: req.temperature ?? 0.1, timeoutMs: req.timeoutMs ?? DEFAULT_TIMEOUT_MS, attachment: req.attachment }));
     } catch (e) {
       const message = e instanceof Error ? e.message : "Erreur inconnue";
       const kind: AiFailureKind = e instanceof AiCallError ? e.kind : "other";
       console.warn(`[AI] ${op} : ${message}`);
-      await log(req.userId, op, provider.model, system.length + user.length, 0, false, message, started);
+      await log(req.userId, op, chain[0].model, system.length + user.length, 0, false, message, started);
       if (partial) return partial;
       throw new AiCallError(aiFailureMessage(kind), kind);
     }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ApiHttpError, handle, limitDurable, readJson } from "@/lib/api-helpers";
-import { durableCount, durableHit, durableReset } from "@/lib/rate-limit";
+import { ApiHttpError, handle, limitDurable, readJson } from "@/server/core/api-helpers";
+import { durableCount, durableHit, durableReset } from "@/server/core/rate-limit";
 import { audit } from "@/server/admin/audit";
 import { loginAdminWithPassword } from "@/server/admin/auth";
 import { requestMeta, setAdminCookie, getAdmin } from "@/server/admin/session";

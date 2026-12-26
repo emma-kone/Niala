@@ -9,12 +9,10 @@ import { randomBytes } from "node:crypto";
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { DIFFICULTIES, EXERCISE_MODES, POINT_STEP, QUESTION_TYPES, TYPE_LABEL, type QuestionType, CORRECTION_MODES, MAX_SOURCE_DOCUMENTS, PRACTICE_TYPES } from "./exercise-types";
-import { LEVEL_CHOICES, OTHER_LEVEL } from "@/config/academic";
+import { LEVEL_CHOICES, OTHER_LEVEL } from "@/constants/academic";
 export { DIFFICULTIES, POINT_STEP, QUESTION_TYPES, TYPE_LABEL };
 export type { QuestionType };
 
-/** Types corrigés sans IA (règles déterministes). */
-export const OBJECTIVE_TYPES: QuestionType[] = ["qcm_single", "qcm_multiple", "true_false", "fill_choices", "fill_blank", "short_answer", "matching"];
 /** Types dont la correction relève du jugement : IA (ou mots-clés pour la définition). */
 export const OPEN_TYPES: QuestionType[] = ["definition", "open", "practical", "code", "sql"];
 

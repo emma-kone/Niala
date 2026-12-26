@@ -1,4 +1,4 @@
-import { GuestAssistanceForm } from "@/features/support/guest-assistance-view";
+import { GuestAssistanceForm } from "@/views/public/Support/guest-assistance-view";
 
 export const metadata = { title: "Assistance — Niala" };
 

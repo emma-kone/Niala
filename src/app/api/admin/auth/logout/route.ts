@@ -1,4 +1,4 @@
-import { handle } from "@/lib/api-helpers";
+import { handle } from "@/server/core/api-helpers";
 import { audit } from "@/server/admin/audit";
 import { clearAdminCookie, getAdmin } from "@/server/admin/session";
 

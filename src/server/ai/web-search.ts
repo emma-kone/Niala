@@ -61,7 +61,7 @@ const stripHtml = (s: string) => s.replace(/<[^>]*>/g, "").replace(/&quot;/g, '"
 
 function toResult(title: string, url: string, snippet: string, host = hostOf(url)): WebResult | null {
   if (!host || !/^https?:\/\//i.test(url)) return null;
-  return { title: clip(title || host, 140), url, host, snippet: clip(snippet, 700), tier: trustTier(url) };
+  return { title: clip(stripHtml(title) || host, 140), url, host, snippet: clip(snippet, 700), tier: trustTier(url) };
 }
 
 // ── Tavily ───────────────────────────────────────────────────────────────────

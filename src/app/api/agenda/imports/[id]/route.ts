@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { deleteSchedule, renameSchedule } from "@/server/services/agenda/import";
 
 /** Abandon d'un import non validé, ou suppression d'un emploi du temps importé (ses cours, pauses et périodes). */

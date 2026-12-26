@@ -1,6 +1,6 @@
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import {
   canMoveFolder,
   depthOf,

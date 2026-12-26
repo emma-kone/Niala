@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, ApiHttpError } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, ApiHttpError } from "@/server/core/api-helpers";
 import { restoreRevision } from "@/server/services/maps";
 
 /** Revient à une version précédente (l'état actuel est lui-même conservé comme version). */

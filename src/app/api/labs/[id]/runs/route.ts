@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { listRuns } from "@/server/services/labs/labs";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {

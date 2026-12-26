@@ -1,6 +1,6 @@
-import { ApiHttpError } from "@/lib/api-helpers";
-import { checkPassword } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { checkPassword } from "@/server/core/auth";
+import { db } from "@/server/core/db";
 import { audit } from "@/server/admin/audit";
 import { isAdminRole, landingFor, type AdminRole } from "@/server/admin/rbac";
 import type { GoogleProfile } from "@/server/services/accounts";

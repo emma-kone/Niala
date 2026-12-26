@@ -11,7 +11,7 @@ import type { AiProvider, CompletionRequest } from "@/server/ai/provider";
 let server: PGLiteSocketServer;
 let pg: PGlite;
 let dir: string;
-let db: typeof import("@/lib/db").db;
+let db: typeof import("@/server/core/db").db;
 let agenda: typeof import("./agenda");
 let imports: typeof import("./import");
 // Chargés après la redirection de la base : ces modules importent indirectement le client Prisma.
@@ -56,7 +56,7 @@ beforeAll(async () => {
   process.env.DIRECT_URL = process.env.DATABASE_URL;
   process.env.STORAGE_DIR = dir;
   process.env.SUPABASE_SERVICE_ROLE_KEY = "";
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   agenda = await import("./agenda");
   imports = await import("./import");
   ({ extractCsv, extractDocx, extractXlsx, identifyFile } = await import("./extract"));
@@ -79,7 +79,7 @@ afterAll(async () => {
 
 async function clean() {
   // Remise à zéro entre deux tests : vraie purge, par le client non filtré (l'application ne supprime plus définitivement).
-  const { dbAll } = await import("@/lib/db");
+  const { dbAll } = await import("@/server/core/db");
   await dbAll.scheduleEvent.deleteMany();
   await dbAll.scheduleBreak.deleteMany();
   await dbAll.scheduleImport.deleteMany();

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { create } from "zustand";
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 // Barre d'outils du bas : elle n'existe que lorsqu'un écran de travail déclare ses actions avec useModuleToolbar
 // (cours ouvert, espace de code, espace SQL). Partout ailleurs, le panneau principal garde sa forme simple.

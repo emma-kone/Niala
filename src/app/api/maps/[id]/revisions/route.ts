@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle } from "@/server/core/api-helpers";
 import { createRestorePoint } from "@/server/services/maps";
 
 /** Crée un point de restauration de la carte dans son état actuel. */

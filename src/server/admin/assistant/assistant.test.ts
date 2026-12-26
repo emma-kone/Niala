@@ -10,7 +10,7 @@ let assistant: typeof import("@/server/admin/assistant/assistant");
 let tools: typeof import("@/server/admin/assistant/tools");
 let privacy: typeof import("@/server/admin/assistant/privacy");
 let prov: typeof import("@/server/ai/provider");
-let auth: typeof import("@/lib/auth");
+let auth: typeof import("@/server/core/auth");
 type AdminUserT = import("@/server/admin/session").AdminUser;
 
 let root: AdminUserT;
@@ -37,7 +37,7 @@ const asAdmin = (u: { id: string; email: string; name: string | null }, role: im
 
 beforeAll(async () => {
   ctx = await startTestDb();
-  auth = await import("@/lib/auth");
+  auth = await import("@/server/core/auth");
   rbac = await import("@/server/admin/rbac");
   prov = await import("@/server/ai/provider");
   privacy = await import("@/server/admin/assistant/privacy");

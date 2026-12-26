@@ -1,15 +1,16 @@
 // Tests d'intégration : génération (un seul document, citations vérifiées, barème exact), tentatives
 // (version figée, reprise, correction, injection), isolation. Le fournisseur IA est un FAUX de test.
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync,readFileSync,rmSync } from "node:fs";
+import { isRepeat } from "./generation-common";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll,beforeAll,beforeEach,describe,expect,it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
-import type { AiProvider, CompletionRequest } from "@/server/ai/provider";
+import type { AiProvider,CompletionRequest } from "@/server/ai/provider";
 import { foldText } from "@/server/ai/guard";
 
-type Db = typeof import("@/lib/db").db;
+type Db = typeof import("@/server/core/db").db;
 let db: Db;
 let docs: typeof import("@/server/services/documents");
 let analysis: typeof import("@/server/services/analysis/analysis-service");
@@ -65,7 +66,7 @@ function questionFor(slot: { slot: number; type: string }, quote: string) {
     case "qcm_multiple": return { ...base, options: ["Bloc de code", "Reutilisable", "Une couleur", "Un fichier"], correctIndexes: [0, 1] };
     case "true_false": return { ...base, answer: true };
     case "fill_choices": return { ...base, statement: "Une ___ est un bloc de code.", blanks: [{ options: ["fonction", "variable", "boucle"], correctIndex: 0 }] };
-    case "fill_blank": return { ...base, statement: "Une ___ est un bloc de code.", blanks: [{ accepted: ["fonction"] }] };
+    case "fill_blank": return { ...base, statement: "Un bloc de code reutilisable est une ___.", blanks: [{ accepted: ["fonction"] }] };
     case "short_answer": return { ...base, accepted: ["bloc de code"] };
     case "definition": return { ...base, statement: "Definissez une fonction.", reference: "Un bloc de code reutilisable appele par son nom.", keyPoints: ["bloc de code reutilisable", "appele par son nom"] };
     case "matching": return { ...base, pairs: [{ left: "Fonction", right: "Bloc reutilisable" }, { left: "Parametre", right: "Valeur transmise" }, { left: "Recursion", right: "Auto-appel" }] };
@@ -74,6 +75,10 @@ function questionFor(slot: { slot: number; type: string }, quote: string) {
     default: return { ...base, reference: "Reponse modele detaillee du cours.", criteria: ["Mentionne le bloc de code", "Mentionne le nom"] };
   }
 }
+
+let webQuote: string | null = null;
+let web: typeof import("@/server/ai/web-search");
+let print: typeof import("./printable");
 
 const fake: AiProvider = {
   name: "fake-test",
@@ -93,7 +98,7 @@ const fake: AiProvider = {
     // l'extraction PDF peut transformer ' en ’ : on compare les formes normalisées
     const quote = QUOTES.find((q) => foldText(req.user).includes(foldText(q))) ?? QUOTES[0];
     const use = mode === "partial" ? slots.slice(0, Math.ceil(slots.length / 2)) : slots;
-    const questions = use.map((s) => questionFor(s, mode === "ungrounded" ? "Cette citation n'existe absolument pas dans le document" : quote));
+    const questions = use.map((s) => questionFor(s, webQuote && req.user.includes("Extraits web") ? webQuote : mode === "ungrounded" ? "Cette citation n'existe absolument pas dans le document" : quote));
     return { model: "fake-model", text: JSON.stringify({ questions, insufficient: slots.filter((s) => !use.includes(s)).map((s) => s.slot) }) };
   },
 };
@@ -121,10 +126,12 @@ beforeAll(async () => {
   process.env.STORAGE_DIR = dir;
   process.env.SUPABASE_SERVICE_ROLE_KEY = ""; // vide (et non supprimé) : Prisma recharge .env sinon, et les tests écriraient dans le vrai stockage
   process.env.GEMINI_API_KEY = ""; // vide (et non supprimé) : Prisma recharge .env sinon
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   docs = await import("@/server/services/documents");
   analysis = await import("@/server/services/analysis/analysis-service");
   gen = await import("./generation");
+  web = await import("@/server/ai/web-search");
+  print = await import("./printable");
   att = await import("./attempts");
   prov = await import("@/server/ai/provider");
   A = (await db.user.create({ data: { email: "a@x.fr", passwordHash: "x" } })).id;
@@ -185,20 +192,62 @@ describe("génération", () => {
     expect(calls.some((c) => c.user.includes("bloc de code reutilisable"))).toBe(true);
   });
 
-  it("n'invente pas pour atteindre le nombre demandé : moins de questions, barème redistribué, signalement", async () => {
+  it("tient le nombre demandé même quand l'IA n'en rend qu'une partie à chaque appel", async () => {
     mode = "partial";
-    const r = await gen.generateExercise(A, cfg({ questionCount: 8, totalPoints: 10 }));
-    expect(r.created).toBeLessThan(8);
-    expect(r.notice).toMatch(/pas assez/);
+    const r = await gen.generateExercise(A, cfg({ questionCount: 20, totalPoints: 20 }));
+    expect(r.created).toBe(20);
     const ex = await db.exercise.findUniqueOrThrow({ where: { id: r.id }, include: { questions: true } });
-    expect(ex.questions).toHaveLength(r.created);
-    expect(sumPoints(ex.questions)).toBe(10);
+    expect(ex.questions).toHaveLength(20);
+    expect(new Set(ex.questions.map((q) => (q.payload as { statement: string }).statement)).size).toBe(20);
+    expect(sumPoints(ex.questions)).toBe(20);
   });
 
-  it("rejette les questions dont la citation n'existe pas dans le document", async () => {
+  it("cours insuffisant : complète avec des pages web citées, sans garder de fausse citation du cours", async () => {
+    mode = "ungrounded"; // aucune question ne cite un vrai passage du cours
+    const snippet = "Une fonction recursive possede toujours un cas de base qui arrete les appels.";
+    web.__setWebSearcherForTests({ search: async () => ({ backend: "tavily", results: [{ title: "Recursivite", url: "https://exemple.fr/recursivite", host: "exemple.fr", snippet, tier: "reconnue" }] }) });
+    webQuote = snippet;
+    try {
+      const r = await gen.generateExercise(A, cfg());
+      expect(r).toMatchObject({ created: 6, requested: 6 });
+      expect(r.notice).toMatch(/pages web/);
+      const qs = await db.question.findMany({ where: { exerciseId: r.id } });
+      expect(qs.every((q) => (q.sourceRefs as { url?: string }[])[0]?.url === "https://exemple.fr/recursivite")).toBe(true);
+    } finally {
+      web.__setWebSearcherForTests(undefined);
+      webQuote = null;
+    }
+  });
+
+  it("sans web ni passage du cours : aucune source affichée, et l'étudiant en est averti", async () => {
     mode = "ungrounded";
-    await expect(gen.generateExercise(A, cfg())).rejects.toMatchObject({ status: 422 });
-    expect(await db.exercise.count({ where: { userId: A, title: { contains: "fonctions" } } })).toBeGreaterThan(0); // les précédents sont intacts
+    const r = await gen.generateExercise(A, cfg());
+    expect(r.created).toBe(6);
+    expect(r.notice).toMatch(/connaissances générales/);
+    expect((await db.question.findMany({ where: { exerciseId: r.id } })).every((q) => (q.sourceRefs as unknown[]).length === 0)).toBe(true);
+  });
+
+  it("reconnaît une question reformulée, sans confondre deux calculs aux nombres différents", () => {
+    const asked = (statement: string) => [{ built: { payload: { statement } } }] as unknown as Parameters<typeof isRepeat>[1];
+    const pile = asked("Comment s'appelle l'erreur qui survient lorsque la pile déborde en l'absence de cas de base ?");
+    expect(isRepeat("Comment appelle-t-on l'erreur qui se produit lorsque la pile déborde en l'absence de cas de base ?", pile)).toBe(true);
+    expect(isRepeat("Quel est le cas de base dans la définition récursive de la factorielle ?", asked("Quel est le cas de base pour la définition de la factorielle ?"))).toBe(true);
+    expect(isRepeat("Quel est le rôle du cas récursif dans une fonction récursive ?", pile)).toBe(false);
+    expect(isRepeat("Calculez la factorielle de 6 avec la fonction récursive.", asked("Calculez la factorielle de 5 avec la fonction récursive."))).toBe(false);
+  });
+
+  it("PDF : le sujet ne contient aucune réponse, le corrigé les contient toutes, réservé au propriétaire", async () => {
+    const types = ["qcm_single", "qcm_multiple", "true_false", "fill_choices", "fill_blank", "short_answer", "definition", "open", "matching", "code", "sql", "practical"];
+    const r = await gen.generateExercise(A, cfg({ questionCount: 12, totalPoints: 24, types }));
+    const sheet = await print.getPrintable(A, r.id, false);
+    expect(sheet.questions).toHaveLength(12);
+    expect(JSON.stringify(sheet)).not.toMatch(/correction|explanation|reference|bloc reutilisable appele/i);
+    const key = await print.getPrintable(A, r.id, true);
+    expect(new Set(key.questions.map((q) => q.type)).size).toBe(12);
+    expect(key.questions.every((q) => q.correction!.text || q.correction!.code)).toBe(true);
+    expect(key.questions.find((q) => q.type === "qcm_single")!.correction!.text).toMatch(/^[A-D]\. Un bloc de code reutilisable$/);
+    expect(key.questions.find((q) => q.type === "matching")!.correction!.text).toMatch(/Fonction — Bloc reutilisable/);
+    await expect(print.getPrintable(B, r.id, true)).rejects.toMatchObject({ status: 404 });
   });
 
   it("refuse proprement : IA absente, réponse illisible, configuration invalide, document d'autrui", async () => {

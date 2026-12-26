@@ -14,13 +14,15 @@
 | `TAVILY_API_KEY` | non | Recherche web du chat (https://tavily.com, offre gratuite). Cherche d'abord sur des domaines de référence (documentation officielle, universités, revues), puis élargit. **Serveur uniquement.** Sans elle, Niala essaie Google Search via Gemini, qui exige un plan Gemini payant (sinon quota refusé : la recherche web est alors indiquée « indisponible ») |
 | `GEMINI_EMBEDDING_MODEL` | non | Modèle de vecteurs sémantiques (défaut `gemini-embedding-001`, 768 dimensions normalisées) |
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | non | Repli, utilisé uniquement si `GEMINI_API_KEY` est absente |
+| `AI_PROVIDER` | non | `openrouter` : les textes structurés (génération, correction, analyse) passent d'abord par OpenRouter, Gemini prend le relais au moindre échec. Toute autre valeur : Gemini seul |
+| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | non | Clé et modèle OpenRouter (défaut `z-ai/glm-5.3:free` : texte seul, 50 requêtes par jour pour toute l'application, retrait annoncé le 7 janvier 2027). `GEMINI_API_KEY` reste nécessaire (chat, fichiers joints, vecteurs) |
 | `AI_DAILY_CALL_LIMIT` | non | Appels IA maximum par utilisateur et par 24 h (défaut 300) |
 | `LAB_MAX_CONCURRENT` | non | Nombre maximum d'exécutions isolées simultanées (défaut 3 ; chaque exécution Python pèse ~100 Mo) |
 | `EXERCISE_MAX_QUESTIONS` | non | Nombre maximum de questions par exercice (défaut 40, plafond 100) |
 | `NEXT_DIST_DIR` | non | Dossier de build Next (utilisé par `scripts/dev-local.mjs` pour coexister avec un autre `next dev`) |
 | `PRISMA_LOG_QUERIES` | non | `1` pour journaliser les requêtes SQL en développement |
 
-Les variables `OPENROUTER_*` et `AI_PROVIDER` du `.env` ne sont plus utilisées. Un modèle `.env.example` (sans valeur) est fourni.
+Un modèle `.env.example` (sans valeur) est fourni.
 
 ## Développement local sans Supabase
 

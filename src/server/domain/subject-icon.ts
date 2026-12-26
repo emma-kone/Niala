@@ -1,5 +1,7 @@
 // Icône d'une matière : déduite du SENS de son intitulé, puis enregistrée. Règles pures, sans dépendance à l'interface.
 
+import { fold } from "./retrieval";
+
 export const SUBJECT_ICON_IDS = [
   // Technologies (logo officiel)
   "java", "javascript", "typescript", "python", "php", "c", "cpp", "html", "css", "react", "vue", "angular", "node", "android", "kotlin", "swift", "go", "rust", "mysql", "postgresql", "mongodb", "linux", "git", "docker", "figma", "spring", "flutter",
@@ -11,7 +13,6 @@ export type SubjectIconId = (typeof SUBJECT_ICON_IDS)[number];
 
 export const isSubjectIconId = (v: unknown): v is SubjectIconId => typeof v === "string" && (SUBJECT_ICON_IDS as readonly string[]).includes(v);
 
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Découpe en mots en gardant « c++ », « c# » et « node.js » lisibles. */
 function words(name: string): string[] {

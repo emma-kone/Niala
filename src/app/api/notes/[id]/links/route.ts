@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { addLink, linkInputSchema } from "@/server/services/notes";
 
 /** Ajoute une référence vers un document (une note peut en avoir plusieurs). */

@@ -1,11 +1,11 @@
 import { z } from "zod";
 import type { ErrorCategory, Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import type { QuestionType } from "@/server/domain/exercise-model";
 import { assistanceOf, type Assistance, type CorrectionMode, type ExerciseMode } from "@/server/domain/exercise-types";
-import { runPool } from "@/lib/concurrency";
+import { runPool } from "@/utils/concurrency";
 import { deleteDocuments } from "@/server/services/documents";
 import { gradeAnswer } from "./evaluation";
 import type { AttemptReview } from "./review";
@@ -26,7 +26,7 @@ interface SnapshotQuestion {
   payload: Record<string, unknown>;
   answerKey: Record<string, unknown>;
   explanation: string | null;
-  sourceRefs: { quote: string; page: number | null; documentId?: string; documentName?: string; subjectId?: string | null }[];
+  sourceRefs: { quote: string; page: number | null; documentId?: string; documentName?: string; subjectId?: string | null; url?: string }[];
   concepts: { id: string; name: string }[];
 }
 export interface Snapshot {
@@ -116,7 +116,7 @@ export interface AttemptQuestionDto {
   answer: unknown;
   /** Présents une fois la question corrigée : à la fin de la tentative, ou dès sa validation en correction immédiate. */
   result?: (FeedbackJson & { questionExplanation: string | null }) | null;
-  sourceRefs?: { quote: string; page: number | null; documentId?: string; documentName?: string; subjectId?: string | null }[];
+  sourceRefs?: { quote: string; page: number | null; documentId?: string; documentName?: string; subjectId?: string | null; url?: string }[];
   concepts?: { id: string; name: string }[];
 }
 

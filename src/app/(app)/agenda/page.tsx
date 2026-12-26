@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import AgendaView from "@/features/agenda/agenda-view";
+import AgendaView from "@/views/student/Agenda/agenda-view";
 
 export default function AgendaPage() {
   return (

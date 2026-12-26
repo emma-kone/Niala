@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
-import { ApiHttpError, handle } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { ApiHttpError, handle } from "@/server/core/api-helpers";
 import { ensurePdfPreview, openOriginal } from "@/server/services/documents";
 import { getStorage } from "@/server/storage";
 

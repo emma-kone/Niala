@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { hintFor } from "@/server/services/labs/labs";
 
 export const maxDuration = 60;

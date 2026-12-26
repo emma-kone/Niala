@@ -2,7 +2,7 @@
 import { mkdtempSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll,beforeAll,describe,expect,it } from "vitest";
 import JSZip from "jszip";
 import { startTestDb } from "@/server/admin/test-db";
 
@@ -21,7 +21,7 @@ let common: typeof import("@/server/admin/stats/common");
 let backfill: typeof import("@/server/analytics/backfill");
 let track: typeof import("@/server/analytics/track");
 let requestLog: typeof import("@/server/analytics/request-log");
-let auth: typeof import("@/lib/auth");
+let auth: typeof import("@/server/core/auth");
 
 const PASSWORD = "mot-de-passe-de-test-123";
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000);
@@ -42,7 +42,7 @@ beforeAll(async () => {
   process.env.STORAGE_DIR = mkdtempSync(path.join(os.tmpdir(), "niala-support-"));
   process.env.SUPABASE_SERVICE_ROLE_KEY = "";
   ctx = await startTestDb();
-  auth = await import("@/lib/auth");
+  auth = await import("@/server/core/auth");
   rbac = await import("@/server/admin/rbac");
   session = await import("@/server/admin/session");
   adminAuth = await import("@/server/admin/auth");

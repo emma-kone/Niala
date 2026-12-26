@@ -1,4 +1,4 @@
-import { handle } from "@/lib/api-helpers";
+import { handle } from "@/server/core/api-helpers";
 import { deleteAnnouncement } from "@/server/admin/comms";
 import { requireAdmin } from "@/server/admin/session";
 

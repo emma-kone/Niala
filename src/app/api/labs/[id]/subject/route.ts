@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { ApiHttpError, handle, limit } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { ApiHttpError, handle, limit } from "@/server/core/api-helpers";
 import { importDiagramSubjectFiles, MAX_SUBJECT_FILES } from "@/server/services/labs/diagrams";
 import { getWorkspace } from "@/server/services/labs/labs";
 

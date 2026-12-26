@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { runPool } from "@/lib/concurrency";
+import { db } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { runPool } from "@/utils/concurrency";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { generateStructured } from "@/server/ai/structured";
 import { isAiConfigured } from "@/server/ai/provider";

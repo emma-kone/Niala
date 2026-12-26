@@ -1,10 +1,10 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { db } from "@/lib/db";
-import { softDelete } from "@/lib/soft-delete";
-import { normalizeSubjectName } from "@/lib/subjects";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { db } from "@/server/core/db";
+import { softDelete } from "@/server/core/soft-delete";
+import { normalizeSubjectName } from "@/server/core/subjects";
 import { AiCallError, AiQuotaError, AiUnavailableError } from "@/server/ai/provider";
 import { addDays, breakOverlap, diffImport, sameSubjectName, expandEvents, findConflicts, formatMinutes, isDate, occurrenceDates, validateTimes, weekday, type ExistingCourse, type Recurrence, type ScheduleEventRecord, type ScheduleOverrideRecord, type WeekPattern } from "@/server/domain/schedule";
 import { getStorage, newStorageKey } from "@/server/storage";

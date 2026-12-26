@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { ApiHttpError, handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { ApiHttpError, handle, limit, readJson } from "@/server/core/api-helpers";
 import { createDiagram, createFree, createFromDocument, createFromQuestion, listWorkspaces } from "@/server/services/labs/labs";
 
 export const maxDuration = 180;

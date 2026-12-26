@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { getCurrentUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { getCurrentUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { CLIENT_TYPES, isModule } from "@/server/analytics/definitions";
 import { recordEvent } from "@/server/analytics/track";
 

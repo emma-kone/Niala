@@ -1,4 +1,4 @@
-import { handle, readJson } from "@/lib/api-helpers";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { requireAdmin } from "@/server/admin/session";
 import { setAccountStatus } from "@/server/admin/users";
 

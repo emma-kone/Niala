@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, readJson } from "@/server/core/api-helpers";
 import { updateRecommendation } from "@/server/services/progress/progress";
 
 const schema = z.object({ status: z.enum(["DISMISSED", "DONE"]) });

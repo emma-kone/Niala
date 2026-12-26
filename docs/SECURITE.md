@@ -12,15 +12,15 @@ un test d'intrusion.
 | DoS par hachage | Mots de passe bornés à 200 caractères avant hachage scrypt | routes de connexion |
 | **Force brute — connexion étudiante** | 30 tentatives/min par IP ; 10 échecs par compte et par IP, 50 par compte toutes IP confondues, sur 15 min | `src/app/api/auth/login/route.ts` |
 | **Force brute — back-office** | Adresse secrète (`ADMIN_PATH`) + code d'accès (5 essais par IP / 15 min) ; puis connexion : 20 tentatives par IP / 10 min, verrouillage 15 min après 5 échecs par IP ou 10 par compte, délai sur chaque échec, journal d'audit | `src/proxy.ts`, `src/server/admin/gate-attempt.ts`, `src/app/api/admin/auth/login/route.ts` |
-| Contournement des limites | Les compteurs des routes publiques sont **en base** (table `RateLimit`), donc communs à toutes les instances « serverless » ; les clés sont des empreintes HMAC (ni IP ni e-mail en clair) | `src/lib/rate-limit.ts` |
-| Énumération de comptes | Messages identiques et temps de réponse constant (hachage calculé même pour un compte inconnu) | `checkPassword` dans `src/lib/auth.ts` |
+| Contournement des limites | Les compteurs des routes publiques sont **en base** (table `RateLimit`), donc communs à toutes les instances « serverless » ; les clés sont des empreintes HMAC (ni IP ni e-mail en clair) | `src/server/core/rate-limit.ts` |
+| Énumération de comptes | Messages identiques et temps de réponse constant (hachage calculé même pour un compte inconnu) | `checkPassword` dans `src/server/core/auth.ts` |
 | **CSRF** (OWASP A01) | Cookies `SameSite=Lax` + refus des écritures d'API dont l'en-tête `Origin` est un autre site : `403` | `src/proxy.ts` |
 | **XSS / injection de contenu** (A03) | Politique de contenu (CSP) : scripts, connexions et cadres limités à Niala et Supabase ; fichiers importés servis en bac à sable | `next.config.ts`, routes `/api/files` |
 | Détournement de clic | `X-Frame-Options: SAMEORIGIN` et `frame-ancestors 'self'` | `next.config.ts` |
 | Mauvaise configuration (A05) | `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, pas d'en-tête `X-Powered-By` | `next.config.ts` |
 | Injection SQL (A03) | Prisma et requêtes paramétrées uniquement | — |
-| Contrôle d'accès (A01) | Session relue en base à chaque requête, filtrage par propriétaire, rôles du back-office vérifiés côté serveur | `src/lib/auth.ts`, `src/server/admin/session.ts` |
-| Fuite d'informations (A09) | Erreurs 500 génériques avec référence ; détail dans les journaux serveur uniquement | `src/lib/api-helpers.ts` |
+| Contrôle d'accès (A01) | Session relue en base à chaque requête, filtrage par propriétaire, rôles du back-office vérifiés côté serveur | `src/server/core/auth.ts`, `src/server/admin/session.ts` |
+| Fuite d'informations (A09) | Erreurs 500 génériques avec référence ; détail dans les journaux serveur uniquement | `src/server/core/api-helpers.ts` |
 
 ## 2. Avant de déployer
 

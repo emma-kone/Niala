@@ -1,5 +1,5 @@
 // Statistiques : client non filtré, les contenus supprimés par les étudiants restent comptés.
-import { dbAll as db } from "@/lib/db";
+import { dbAll as db } from "@/server/core/db";
 import { bucketSql, cached, fillSeries, metric, n, periodKey, ratio, type Metric, type Period } from "@/server/admin/stats/common";
 
 // Supervision de l'IA : lue dans AIUsageLog (une ligne par appel au fournisseur). Aucune clé, aucun prompt, aucune réponse.

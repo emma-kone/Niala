@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono, MuseoModerno } from "next/font/google";
-import "./globals.css";
+import "@/styles/globals.css";
 import { Notifications } from "@/components/notifications";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/theme/theme-provider";
 

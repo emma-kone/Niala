@@ -28,13 +28,18 @@ Règle d'architecture : **un composant React ou une route API n'appelle jamais l
 |---|---|
 | `src/app/(app)/…` | Pages : tableau de bord, matières (fichiers, notes, cartes, exercices), lecteur, exercices, laboratoires code/SQL, progression, réglages |
 | `src/app/api/…` | Routes HTTP (toutes derrière `requireUser`, 404 et jamais 403 sur la ressource d'autrui) |
-| `src/features/…` | Interface par module (subjects, subject-files, reader, notes, maps, exercises, labs, progress, dashboard) |
+| `src/views/student/…` | Écrans de l'étudiant, un dossier par module (Subjects, Files, Reader, Notes, Maps, Exercises, Labs, Progress, Dashboard…) |
+| `src/views/admin/…` | Écrans du back-office ; les `page.tsx` de `src/app` se contentent de les exporter |
+| `src/views/public/…` | Écrans sans connexion : accueil, connexion, assistance, pages légales |
+| `src/components/` | Éléments d'interface partagés par plusieurs écrans |
+| `src/services/` | Client d'API du navigateur (`api.ts`) et client Supabase |
+| `src/hooks/`, `src/utils/`, `src/constants/`, `src/styles/` | Hooks partagés, fonctions utilitaires, constantes (routes, menu, options), style global |
 | `src/server/domain/` | Règles pures : validation de fichiers, arbre de dossiers, chunking, plan (`structure-parser`), notes (liste blanche Tiptap), cartes, barème et correction d'exercices, tests de laboratoire, maîtrise, recommandations |
 | `src/server/services/` | `folders`, `documents`, `notes`, `maps`, `analysis/*`, `exercises/*`, `labs/*`, `progress/*` |
 | `src/server/services/chat/` | Chat : `chat` (conversations, boucle d'outils, citations), `retrieval` (recherche hybride, lecture progressive, couverture), `indexing` (vecteurs par lots) |
 | `src/server/ai/` | `provider` (interface + Gemini, repli Anthropic), `structured` (appel structuré), `guard` (injection, citations) |
 | `src/server/labs/runner/` | `host.ts` (parent) et `child.mjs` (processus isolé) |
-| `src/lib/` | Auth, base, helpers d'API, propriété (`ownership.ts`), extraction de texte |
+| `src/server/core/` | Auth, base, helpers d'API, propriété (`ownership.ts`), extraction de texte |
 | `prisma/` | Schéma, migrations (V1 → V2), script d'archivage optionnel |
 
 ## 3. Services IA (exigence « pas d'IA dans l'UI »)

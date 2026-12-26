@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { db } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { db } from "@/server/core/db";
 import { generateStructured } from "@/server/ai/structured";
 import { UNTRUSTED_RULES, quoteInText, wrapUntrusted } from "@/server/ai/guard";
 import { AiCallError, AiQuotaError, AiUnavailableError, isAiConfigured } from "@/server/ai/provider";

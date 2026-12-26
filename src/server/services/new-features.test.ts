@@ -9,7 +9,7 @@ type Ctx = Awaited<ReturnType<typeof startTestDb>>;
 let ctx: Ctx;
 let db: Ctx["db"];
 let reset: typeof import("./password-reset");
-let auth: typeof import("@/lib/auth");
+let auth: typeof import("@/server/core/auth");
 let agenda: typeof import("./agenda/agenda");
 let imports: typeof import("./agenda/import");
 let storageDir: string;
@@ -22,7 +22,7 @@ beforeAll(async () => {
   ctx = await startTestDb();
   db = ctx.db;
   reset = await import("./password-reset");
-  auth = await import("@/lib/auth");
+  auth = await import("@/server/core/auth");
   agenda = await import("./agenda/agenda");
   imports = await import("./agenda/import");
   U = (await db.user.create({ data: { email: "etu@test.local", passwordHash: auth.hashPassword("ancien-mot-de-passe"), settings: { create: {} } } })).id;

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { UserRound } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { routes } from "@/config/routes";
+import { routes } from "@/constants/routes";
 import type { AppUser } from "@/store/app-store";
 
 // Fenêtre imposée aux comptes Google dont le parcours (profil, établissement, classe / filière) n'est pas renseigné.

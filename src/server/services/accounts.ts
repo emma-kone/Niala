@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
-import { ApiHttpError } from "@/lib/api-helpers";
-import { hashPassword, verifyPassword } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
+import { hashPassword, verifyPassword } from "@/server/core/auth";
+import { db } from "@/server/core/db";
 import { profileColumns, profileInputSchema, type ProfileInput } from "@/server/domain/profile";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -84,7 +84,7 @@ export class GoogleSignInError extends Error {
   }
 }
 
-const hasPassword = (hash: string) => hash.startsWith("scrypt$");
+export const hasPassword = (hash: string) => hash.startsWith("scrypt$");
 
 /**
  * Connecte ou crée le compte associé à un profil Google vérifié.

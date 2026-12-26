@@ -49,7 +49,6 @@ const isWeak = (c: { level: number; confidence: number }) => c.confidence >= MIN
 
 export function buildRecommendations(concepts: ConceptView[], errors: ErrorTally[], now: Date = new Date(), max = 8): Rec[] {
   const out: Rec[] = [];
-  const byId = new Map(concepts.map((c) => [c.id, c]));
 
   for (const c of concepts) {
     const age = c.lastEvidenceAt ? (now.getTime() - c.lastEvidenceAt.getTime()) / DAY : null;

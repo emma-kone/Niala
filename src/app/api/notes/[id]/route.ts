@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
-import { handle, limit, readJson } from "@/lib/api-helpers";
+import { requireUser } from "@/server/core/auth";
+import { handle, limit, readJson } from "@/server/core/api-helpers";
 import { deleteNote, getNote, updateNote } from "@/server/services/notes";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {

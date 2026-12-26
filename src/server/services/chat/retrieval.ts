@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
-import { ApiHttpError } from "@/lib/api-helpers";
+import { db } from "@/server/core/db";
+import { ApiHttpError } from "@/server/core/api-helpers";
 import { getProvider } from "@/server/ai/provider";
 import { stitchChunks } from "@/server/domain/chunking";
 import { computeCoverage, dot, fuseRankings, lexicalScore, queryTerms, type Coverage } from "@/server/domain/retrieval";

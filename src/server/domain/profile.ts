@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ESATIC_NAME } from "@/config/academic";
+import { ESATIC_NAME } from "@/constants/academic";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Profil académique : validation commune à l'inscription et à la page « Mon profil ».

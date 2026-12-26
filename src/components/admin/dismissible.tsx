@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 // Messages d'information du back-office que l'administrateur peut effacer. L'effacement est mémorisé dans ce navigateur
 // (clé = empreinte du texte du message) : un constat qui change de contenu réapparaît, un constat identique reste masqué.

@@ -5,13 +5,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Activity, Bell, Bot, ChevronDown, Compass, FileBarChart, Gauge, GraduationCap, Inbox, LayoutDashboard, Layers, LogOut, Megaphone, Menu, ListChecks, ScrollText, Settings, ShieldCheck, Sparkles, Users, X, Zap, type LucideIcon } from "lucide-react";
 import { NialaMark, NialaWordmark } from "@/components/brand/niala-logo";
-import { cn } from "@/lib/utils";
-import { api } from "@/lib/client-api";
+import { cn } from "@/utils/cn";
+import { api } from "@/services/api";
 import { notify } from "@/components/notifications";
 import { PERIOD_KEYS, PERIOD_LABELS } from "@/components/admin/period";
 import { ProductTour, startTour } from "@/components/tour/product-tour";
-import { ADMIN_TOUR, ADMIN_TOUR_ID } from "@/features/tour/steps";
-import { AdminAssistant } from "@/features/admin/admin-assistant";
+import { ADMIN_TOUR, ADMIN_TOUR_ID } from "@/constants/tour-steps";
+import { AdminAssistant } from "@/views/admin/Assistant/admin-assistant";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
 import { resetDismissedNotices } from "@/components/admin/dismissible";
 

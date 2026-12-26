@@ -5,10 +5,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 
-type Db = typeof import("@/lib/db").db;
+type Db = typeof import("@/server/core/db").db;
 let db: Db;
 let accounts: typeof import("./accounts");
-let auth: typeof import("@/lib/auth");
+let auth: typeof import("@/server/core/auth");
 let server: PGLiteSocketServer;
 let pg: PGlite;
 
@@ -25,9 +25,9 @@ beforeAll(async () => {
   await server.start();
   process.env.DATABASE_URL = `postgresql://postgres:postgres@127.0.0.1:${port}/postgres?connection_limit=1&pgbouncer=true`;
   process.env.DIRECT_URL = process.env.DATABASE_URL;
-  db = (await import("@/lib/db")).db;
+  db = (await import("@/server/core/db")).db;
   accounts = await import("./accounts");
-  auth = await import("@/lib/auth");
+  auth = await import("@/server/core/auth");
 }, 90_000);
 
 afterAll(async () => {
