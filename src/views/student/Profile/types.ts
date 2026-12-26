@@ -3,6 +3,8 @@ import { CATEGORY_LABEL, type ProfileCategory } from "@/constants/academic";
 
 export interface Profile {
   name: string | null;
+  /** Prénom ou surnom que Niala emploie, choisi ici ou donné dans une conversation. */
+  preferredName: string | null;
   email: string;
   createdAt: string;
   avatar: string | null;

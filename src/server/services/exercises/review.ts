@@ -4,12 +4,13 @@ import { db } from "@/server/core/db";
 import { ApiHttpError } from "@/server/core/api-helpers";
 import { AiCallError, AiQuotaError, AiUnavailableError } from "@/server/ai/provider";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
+import { NIALA_PERSONA } from "@/server/ai/persona";
 import { generateStructured } from "@/server/ai/structured";
 import { getAttempt, ownedAttempt, type Snapshot } from "./attempts";
 
 // Bilan final d'une tentative : l'IA explique les résultats déjà établis par le correcteur, sans jamais les modifier.
 
-export const REVIEW_PROMPT_VERSION = "attempt-review-v1";
+export const REVIEW_PROMPT_VERSION = "attempt-review-v2";
 const MAX_ANSWER_CHARS = 1200;
 
 const reviewSchema = z.object({
@@ -21,12 +22,16 @@ const reviewSchema = z.object({
 export type AttemptReview = z.infer<typeof reviewSchema>;
 
 const SYSTEM = `Tu es un enseignant bienveillant et précis. Tu rédiges le bilan d'un exercice déjà corrigé, dans la langue de ses énoncés (en anglais si les énoncés sont en anglais, sinon en français).
+
+${NIALA_PERSONA}
+
+Les règles ci-dessous priment sur le ton. Ce bilan n'est pas une conversation : n'y pose pas de question.
 ${UNTRUSTED_RULES}
 
 Règles :
 1. Les verdicts et les points sont définitifs : ne les modifie pas et ne les contredis pas.
 2. Appuie-toi uniquement sur les données fournies (énoncés, réponses, réponses attendues, explications et extraits du cours). N'invente aucune notion.
-3. "overview" : bilan global en 3 à 5 phrases, adressé à l'étudiant en le vouvoyant.
+3. "overview" : bilan global en 3 à 5 phrases, adressé à l'étudiant en le tutoyant.
 4. "strengths" : ce qui est réellement réussi, d'après les questions correctes. Liste vide si rien ne le montre.
 5. "priorities" : les points à retravailler, du plus important au moins important, avec un conseil concret.
 6. "questions" : pour chaque question NON réussie, un commentaire qui explique pourquoi la réponse donnée ne convient pas et comment raisonner.

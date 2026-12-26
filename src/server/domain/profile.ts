@@ -46,6 +46,15 @@ export function profileColumns(p: ProfileInput) {
   }
 }
 
+/** Prénom ou surnom employé par Niala : des lettres (espaces, tirets et apostrophes admis), ou null pour l'effacer. */
+export const preferredNameSchema = z
+  .string()
+  .trim()
+  .max(40, "Prénom trop long (40 caractères maximum).")
+  .regex(/^(\p{L}[\p{L}\p{M} .'’-]*)?$/u, "Le prénom ne doit contenir que des lettres.")
+  .nullable()
+  .transform((v) => v || null);
+
 const MAX_AVATAR_CHARS = 200_000;
 
 /** Photo de profil : petite image déjà réduite par le navigateur, ou null pour la retirer. */
