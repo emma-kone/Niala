@@ -18,6 +18,8 @@ export interface UserSettings {
   notifyRevision: boolean;
   notifyActivities: boolean;
   emailAnnouncements: boolean;
+  memoryEnabled: boolean;
+  teasingEnabled: boolean;
 }
 
 export const SETTINGS_KEY = ["settings"] as const;

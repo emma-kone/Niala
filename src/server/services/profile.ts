@@ -100,7 +100,7 @@ export const anonymousEmail = (userId: string) => `compte-supprime-${userId}@ano
 /**
  * Suppression d'un compte, commune à l'étudiant et à l'administration : le compte est ANONYMISÉ.
  *  - Effacé : nom, prénom d'usage, adresse e-mail (remplacée), mot de passe, liaison Google, photo de profil, rôle d'administration,
- *    notifications, liens de réinitialisation ; toutes les sessions sont fermées et la connexion devient impossible.
+ *    souvenirs de Niala, notifications, liens de réinitialisation ; toutes les sessions sont fermées et la connexion devient impossible.
  *  - Retiré du stockage : fichiers d'origine (cours, emplois du temps importés, pièces jointes des demandes).
  *  - Conservé pour les statistiques : toute l'activité (matières, documents et analyses, exercices et résultats, notions,
  *    cartes, notes, conversations, agenda, labos, demandes) et le profil scolaire (catégorie, établissement, filière, niveau),
@@ -121,6 +121,7 @@ export async function purgeAccount(userId: string) {
       data: { email: anonymousEmail(userId), name: null, passwordHash: "deleted$", googleSub: null, adminRole: null, accountStatus: DELETED_STATUS, statusReason: "Compte supprimé : identité effacée, activité conservée de façon anonyme pour les statistiques.", statusChangedAt: now, deletedAt: now, sessionVersion: { increment: 1 } },
     });
     await tx.studentProfile.updateMany({ where: { userId }, data: { avatar: null, preferredName: null } });
+    await tx.studentMemory.deleteMany({ where: { userId } });
     await tx.userNotification.deleteMany({ where: { userId } });
     await tx.passwordResetToken.deleteMany({ where: { userId } });
     // Pièces jointes : la description (nom, type, taille) reste, la référence au fichier disparaît avec lui.
@@ -148,18 +149,19 @@ export async function deleteAccount(userId: string, input: z.infer<typeof delete
 
 /** Copie lisible des données personnelles (les fichiers originaux restent téléchargeables depuis chaque matière). */
 export async function exportAccount(userId: string) {
-  const [profile, settings, subjects, documents, notes, exercises, attempts, tasks] = await Promise.all([
+  const [profile, settings, subjects, documents, notes, exercises, attempts, tasks, memories] = await Promise.all([
     getProfile(userId),
-    db.userSettings.findUnique({ where: { userId }, select: { theme: true, textSize: true, exerciseLang: true, defaultMode: true, hintsEnabled: true, correctionPref: true, explanationLevel: true, notifyProgress: true, notifyRevision: true, notifyActivities: true, maxUploadMB: true } }),
+    db.userSettings.findUnique({ where: { userId }, select: { theme: true, textSize: true, exerciseLang: true, defaultMode: true, hintsEnabled: true, correctionPref: true, explanationLevel: true, notifyProgress: true, notifyRevision: true, notifyActivities: true, memoryEnabled: true, teasingEnabled: true, maxUploadMB: true } }),
     db.subject.findMany({ where: { userId }, select: { name: true, createdAt: true } }),
     db.document.findMany({ where: { userId }, select: { name: true, originalName: true, type: true, size: true, createdAt: true, subject: { select: { name: true } } } }),
     db.note.findMany({ where: { userId }, select: { title: true, kind: true, content: true, createdAt: true, updatedAt: true, subject: { select: { name: true } } } }),
     db.exercise.findMany({ where: { userId }, select: { title: true, origin: true, totalPoints: true, createdAt: true, subject: { select: { name: true } }, questions: { select: { position: true, type: true, points: true, payload: true } } } }),
     db.exerciseAttempt.findMany({ where: { userId }, select: { status: true, score: true, maxScore: true, startedAt: true, finishedAt: true, exercise: { select: { title: true } }, answers: { select: { position: true, value: true, verdict: true, points: true } } } }),
     db.academicTask.findMany({ where: { userId }, select: { title: true, description: true, type: true, status: true, dueDate: true } }),
+    db.studentMemory.findMany({ where: { userId }, select: { kind: true, content: true, createdAt: true } }),
   ]);
   const { auth: _auth, avatar: _avatar, ...identity } = profile;
   void _auth;
   void _avatar;
-  return { exportedAt: new Date().toISOString(), profile: identity, preferences: settings, subjects, documents, notes, exercises, attempts, tasks };
+  return { exportedAt: new Date().toISOString(), profile: identity, preferences: settings, subjects, documents, notes, exercises, attempts, tasks, memories };
 }
