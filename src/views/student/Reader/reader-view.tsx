@@ -22,13 +22,13 @@ import { ExtractedTextViewer, OriginalTextViewer } from "./text-viewers";
 import { AnalysisPanel } from "./analysis-panel";
 import ChatPanel from "@/views/student/Chat/chat-panel";
 import type { NoteListItem } from "@/views/student/Notes/types";
-import type { PdfAnnotation, PdfSelection } from "./pdf-viewer";
+import type { PdfAnnotation, PdfSelection } from "@/components/pdf/pdf-viewer";
 
 // pdf.js dépend du navigateur : jamais rendu côté serveur
 // L'éditeur riche des notes n'est téléchargé que lorsque ce panneau s'affiche.
 const NotesPanel = dynamic(() => import("./notes-panel").then((m) => m.NotesPanel), { ssr: false });
 
-const PdfViewer = dynamic(() => import("./pdf-viewer"), {
+const PdfViewer = dynamic(() => import("@/components/pdf/pdf-viewer"), {
   ssr: false,
   loading: () => (
     <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground" role="status">

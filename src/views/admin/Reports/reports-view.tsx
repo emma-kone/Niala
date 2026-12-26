@@ -1,4 +1,4 @@
-import { FileSpreadsheet, FileText, FileType2 } from "lucide-react";
+import { FileSpreadsheet, FileText } from "lucide-react";
 import Link from "next/link";
 import { EmptyState, Notice, PageHeader, Panel, Table, Td, Th } from "@/components/admin/primitives";
 import { TimeChart } from "@/components/admin/charts";
@@ -6,6 +6,7 @@ import { can } from "@/server/admin/rbac";
 import { buildReport, REPORTS } from "@/server/admin/reports";
 import { requireAdminPage } from "@/server/admin/session";
 import { periodOf, type SP } from "@/views/admin/search-params";
+import { ReportPdfButton } from "./report-pdf-button";
 
 const DESCRIPTIONS: Record<string, string> = {
   users: "Inscriptions, utilisateurs actifs, catégories et rétention par cohorte.",
@@ -41,7 +42,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
                 <>
                   <a href={href(r.key, "csv")} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm hover:bg-muted" download><FileText className="h-3.5 w-3.5" aria-hidden />CSV</a>
                   <a href={href(r.key, "xlsx")} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm hover:bg-muted" download><FileSpreadsheet className="h-3.5 w-3.5" aria-hidden />Excel</a>
-                  <a href={href(r.key, "pdf")} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm hover:bg-muted" download><FileType2 className="h-3.5 w-3.5" aria-hidden />PDF</a>
+                  <ReportPdfButton href={href(r.key, "pdf")} title={`${r.label} — ${period.label}`} />
                 </>
               ) : <span className="text-xs text-muted-foreground">Export non autorisé pour votre rôle.</span>}
             </div>

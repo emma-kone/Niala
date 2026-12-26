@@ -53,8 +53,10 @@ export interface PdfSelection {
 }
 
 interface Props {
-  src: string;
-  downloadUrl: string;
+  /** Adresse du fichier, ou PDF fabriqué dans le navigateur. */
+  src: string | Blob;
+  /** Absent quand la page affiche déjà son propre bouton de téléchargement. */
+  downloadUrl?: string;
   fileName: string;
   initialPage?: number;
   onPageChange?: (page: number) => void;
@@ -106,7 +108,7 @@ export default function PdfViewer({ src, downloadUrl, fileName, initialPage = 1,
         const lib = await loadPdfJs();
         if (cancelled) return;
         setPdfjs(lib);
-        const task = lib.getDocument({ url: src, withCredentials: true });
+        const task = lib.getDocument(typeof src === "string" ? { url: src, withCredentials: true } : { data: new Uint8Array(await src.arrayBuffer()) });
         loading = task;
         const pdf = await task.promise;
         if (cancelled) return void task.destroy();
@@ -330,11 +332,13 @@ export default function PdfViewer({ src, downloadUrl, fileName, initialPage = 1,
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
         <p role="alert" className="max-w-md text-sm font-medium">{error}</p>
-        <Button asChild variant="outline" className="gap-2">
-          <a href={downloadUrl}>
-            <Download className="h-4 w-4" aria-hidden /> Télécharger le fichier
-          </a>
-        </Button>
+        {downloadUrl && (
+          <Button asChild variant="outline" className="gap-2">
+            <a href={downloadUrl}>
+              <Download className="h-4 w-4" aria-hidden /> Télécharger le fichier
+            </a>
+          </Button>
+        )}
       </div>
     );
   }
@@ -393,11 +397,13 @@ export default function PdfViewer({ src, downloadUrl, fileName, initialPage = 1,
           <Button variant={searchOpen ? "secondary" : "ghost"} size="icon" className="h-8 w-8" onClick={() => setSearchOpen((v) => !v)} aria-pressed={searchOpen} aria-label="Rechercher dans le document" disabled={!doc}>
             <Search className="h-4 w-4" aria-hidden />
           </Button>
-          <Button asChild variant="ghost" size="icon" className="h-8 w-8">
-            <a href={downloadUrl} aria-label={`Télécharger ${fileName}`} title="Télécharger">
-              <Download className="h-4 w-4" aria-hidden />
-            </a>
-          </Button>
+          {downloadUrl && (
+            <Button asChild variant="ghost" size="icon" className="h-8 w-8">
+              <a href={downloadUrl} aria-label={`Télécharger ${fileName}`} title="Télécharger">
+                <Download className="h-4 w-4" aria-hidden />
+              </a>
+            </Button>
+          )}
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleFullscreen} aria-label={fullscreen ? "Quitter le plein écran" : "Plein écran"} disabled={!doc}>
             {fullscreen ? <Minimize className="h-4 w-4" aria-hidden /> : <Maximize className="h-4 w-4" aria-hidden />}
           </Button>

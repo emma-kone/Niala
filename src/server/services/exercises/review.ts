@@ -5,6 +5,7 @@ import { ApiHttpError } from "@/server/core/api-helpers";
 import { AiCallError, AiQuotaError, AiUnavailableError } from "@/server/ai/provider";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { NIALA_PERSONA } from "@/server/ai/persona";
+import { numberQuestions } from "@/server/domain/exercise-numbering";
 import { generateStructured } from "@/server/ai/structured";
 import { getAttempt, ownedAttempt, type Snapshot } from "./attempts";
 
@@ -34,7 +35,7 @@ Règles :
 3. "overview" : bilan global en 3 à 5 phrases, adressé à l'étudiant en le tutoyant.
 4. "strengths" : ce qui est réellement réussi, d'après les questions correctes. Liste vide si rien ne le montre.
 5. "priorities" : les points à retravailler, du plus important au moins important, avec un conseil concret.
-6. "questions" : pour chaque question NON réussie, un commentaire qui explique pourquoi la réponse donnée ne convient pas et comment raisonner.
+6. "questions" : pour chaque question NON réussie, un commentaire qui explique pourquoi la réponse donnée ne convient pas et comment raisonner. "position" reprend la valeur fournie ; dans tes textes, désigne une question par son "numero_affiche", le seul que l'étudiant voit.
 Réponse : {"overview":"...","strengths":["..."],"priorities":[{"topic":"...","advice":"..."}],"questions":[{"position":1,"comment":"..."}]}`;
 
 const excerpt = (value: unknown) => {
@@ -49,10 +50,11 @@ export async function reviewAttempt(userId: string, attemptId: string) {
   if (snapshot.review) return getAttempt(userId, attemptId);
 
   const answers = new Map(attempt.answers.map((a) => [a.position, a]));
+  const numbers = numberQuestions(snapshot.questions);
   const facts = snapshot.questions.map((q) => {
     const answer = answers.get(q.position);
     const feedback = answer?.feedback as { expected?: unknown; explanation?: string | null } | null | undefined;
-    return { position: q.position, type: q.type, enonce: q.payload.statement, verdict: answer?.verdict ?? "skipped", points: answer?.points ?? 0, max: q.points, reponse_etudiant: excerpt(answer?.value), reponse_attendue: excerpt(feedback?.expected), explication: feedback?.explanation ?? q.explanation, extraits_cours: q.sourceRefs.map((s) => s.quote), notions: q.concepts.map((c) => c.name) };
+    return { position: q.position, numero_affiche: numbers.get(q.position)!.label, type: q.type, enonce: q.payload.statement, verdict: answer?.verdict ?? "skipped", points: answer?.points ?? 0, max: q.points, reponse_etudiant: excerpt(answer?.value), reponse_attendue: excerpt(feedback?.expected), explication: feedback?.explanation ?? q.explanation, extraits_cours: q.sourceRefs.map((s) => s.quote), notions: q.concepts.map((c) => c.name) };
   });
   const user = `Exercice : ${snapshot.exercise.title}\nScore : ${attempt.score ?? 0} / ${attempt.maxScore ?? snapshot.exercise.totalPoints}\n\n${wrapUntrusted("copie", JSON.stringify(facts))}`;
 

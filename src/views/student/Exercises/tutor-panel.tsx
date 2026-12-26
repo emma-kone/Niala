@@ -39,7 +39,7 @@ const ACTIONS: { kind: Kind; label: string; icon: LucideIcon }[] = [
 ];
 
 /** Tuteur d'une question : il guide sans donner la réponse tant que la question n'est pas corrigée (contrôlé côté serveur). */
-export function TutorPanel({ attemptId, position, answer, className }: { attemptId: string; position: number; answer: unknown; className?: string }) {
+export function TutorPanel({ attemptId, position, label, answer, className }: { attemptId: string; position: number; label: string; answer: unknown; className?: string }) {
   const qc = useQueryClient();
   const key = ["tutor", attemptId, position];
   const { data, isLoading, error } = useQuery({ queryKey: key, queryFn: () => api.get<TutorState>(`/api/attempts/${attemptId}/tutor?position=${position}`), staleTime: 0 });
@@ -76,7 +76,7 @@ export function TutorPanel({ attemptId, position, answer, className }: { attempt
   return (
     <aside aria-label="Tuteur" className={cn("flex max-h-[calc(100dvh-7rem)] flex-col rounded-3xl border bg-card", className)}>
       <header className="flex items-center justify-between gap-2 border-b px-4 py-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold"><MessageCircleQuestion className="h-4 w-4" aria-hidden /> Tuteur · question {position}</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold"><MessageCircleQuestion className="h-4 w-4" aria-hidden /> Tuteur · {label}</h2>
         {settings && (
           <Select value={settings.explanationLevel} onValueChange={(v) => void save({ explanationLevel: v as UserSettings["explanationLevel"] })}>
             <SelectTrigger aria-label="Niveau des explications" className="h-7 w-auto gap-1 rounded-full px-2.5 text-xs"><SelectValue /></SelectTrigger>

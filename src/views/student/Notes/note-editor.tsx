@@ -44,8 +44,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { NOTE_KIND_LABEL, type NoteDetail } from "./types";
 import { BULLET_STYLES, NoteFormatting, ORDERED_STYLES, currentList, setListStyle, setTextAlign, type ListType, type TextAlign } from "./formatting";
-import { printAsPdf } from "@/utils/print-pdf";
-import { confirmAction } from "@/components/notifications";
+import { PdfDialog, type GeneratedPdf } from "@/components/pdf/pdf-dialog";
+import { confirmAction, notify } from "@/components/notifications";
 
 type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
 const SAVE_DELAY_MS = 800;
@@ -76,6 +76,9 @@ function EditorInner({ noteId, subjectId, compact, leading, onOpenLink, onSaved,
   const [save, setSave] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [docs, setDocs] = useState<{ id: string; name: string }[]>([]);
+
+  const [pdf, setPdf] = useState<GeneratedPdf | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const revision = useRef(1);
   const inFlight = useRef(false);
@@ -201,6 +204,19 @@ function EditorInner({ noteId, subjectId, compact, leading, onOpenLink, onSaved,
     };
   }, [noteId]);
 
+  async function openPdf() {
+    if (!editor) return;
+    setPdfBusy(true);
+    try {
+      const title = titleRef.current.trim() || "Note";
+      const { htmlToPdf } = await import("@/utils/html-to-pdf");
+      setPdf({ title, blob: await htmlToPdf(title, editor.getHTML()) });
+    } catch (e) {
+      notify({ description: e instanceof Error && e.message ? e.message : "Le PDF n'a pas pu être préparé.", variant: "error" });
+    }
+    setPdfBusy(false);
+  }
+
   async function reload() {
     const r = await api.get<{ note: NoteDetail }>(`/api/notes/${noteId}`);
     dirty.current = { title: false, content: false };
@@ -269,12 +285,14 @@ function EditorInner({ noteId, subjectId, compact, leading, onOpenLink, onSaved,
           variant="ghost"
           size="icon"
           className="h-8 w-8 shrink-0"
-          onClick={() => editor && printAsPdf(titleRef.current, editor.getHTML())}
-          aria-label="Télécharger la note en PDF"
-          title="Télécharger en PDF (choisir « Enregistrer au format PDF »)"
+          onClick={() => void openPdf()}
+          disabled={pdfBusy}
+          aria-label="Ouvrir la note en PDF"
+          title="Ouvrir en PDF, à télécharger si besoin"
         >
-          <FileDown className="h-4 w-4" aria-hidden />
+          {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileDown className="h-4 w-4" aria-hidden />}
         </Button>
+        <PdfDialog pdf={pdf} onClose={() => setPdf(null)} />
         <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-destructive" onClick={() => void remove()} aria-label="Supprimer la note" title="Supprimer la note">
           <Trash2 className="h-4 w-4" aria-hidden />
         </Button>
