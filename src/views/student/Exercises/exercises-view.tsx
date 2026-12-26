@@ -67,7 +67,7 @@ export default function ExercisesView({ subjectId }: { subjectId?: string }) {
             <section aria-label="Point de départ" className="mb-6">
               <Link href={routes.newExercise} className="flex items-start gap-3 rounded-3xl border bg-card p-4 transition-colors hover:bg-muted/40">
                 <PenLine className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
-                <span><span className="block font-semibold">Créer votre premier exercice</span><span className="typo-meta">Décrivez un sujet, déposez un cours ou un TD : Niala choisit la meilleure façon de créer l&apos;exercice.</span></span>
+                <span><span className="block font-semibold">Créer votre premier exercice</span><span className="typo-meta">À partir d&apos;un cours, d&apos;anciens exercices ou d&apos;un simple thème.</span></span>
               </Link>
             </section>
           )}

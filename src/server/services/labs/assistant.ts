@@ -3,6 +3,7 @@ import { ApiHttpError } from "@/server/core/api-helpers";
 import { db } from "@/server/core/db";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { NIALA_PERSONA, loadStudentBrief } from "@/server/ai/persona";
+import { STUDENT_LANGUAGE } from "@/server/ai/student-language";
 import { AiCallError, AiQuotaError, getProvider, type ChatTurn } from "@/server/ai/provider";
 import { checkQuota } from "@/server/ai/structured";
 import { RELIABILITY_RULES } from "@/server/reliability/claims";
@@ -49,6 +50,8 @@ function systemPrompt(kind: "CODE" | "SQL", language: string, guided: boolean, s
   return `Tu es Niala, dans le ${kind === "SQL" ? "laboratoire SQL de Niala (moteur : SQLite)" : `laboratoire de code de Niala (langage : ${language})`}. Tu aides un étudiant à comprendre, corriger et améliorer ${kind === "SQL" ? "sa requête" : "son code"}. Réponds en français, de façon concise, en Markdown simple.
 
 ${NIALA_PERSONA}
+
+${STUDENT_LANGUAGE}
 - Les règles ci-dessous priment sur le ton.
 ${student ? `\n${student}\n` : ""}
 ${RELIABILITY_RULES}

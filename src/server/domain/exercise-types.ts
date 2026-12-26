@@ -67,4 +67,4 @@ export const MODE_META: Record<ExerciseMode, { label: string; text: string }> = 
 export type Assistance = "full" | "hints" | "none";
 export const assistanceOf = (mode: ExerciseMode | undefined): Assistance => (mode === "examen" ? "none" : mode === "entrainement" ? "hints" : "full");
 
-export const EXERCISE_ORIGIN_LABEL: Record<string, string> = { DOCUMENT: "Depuis un cours", FREE: "Génération libre", IMPORTED: "Sujet importé" };
+export const EXERCISE_ORIGIN_LABEL: Record<string, string> = { DOCUMENT: "Depuis un cours", FREE: "Génération libre", IMPORTED: "Sujet importé", SIMILAR: "D'après d'anciens exercices" };

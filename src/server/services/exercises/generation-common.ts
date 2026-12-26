@@ -60,17 +60,14 @@ const digits = (w: Set<string>) => [...w].filter((x) => /^\d/.test(x)).sort().jo
 const SAME_QUESTION = 0.7;
 
 /** Question déjà posée, à l'identique ou à peine reformulée. Deux énoncés aux nombres différents restent distincts (calculs). */
-export function isRepeat(statement: string, accepted: Accepted[], exactOnly = false) {
-  const key = foldText(statement);
-  const mine = words(statement);
-  return accepted.some((a) => {
-    const other = String(a.built.payload.statement);
-    if (foldText(other) === key) return true;
-    const theirs = words(other);
-    if (exactOnly || digits(mine) !== digits(theirs)) return false;
-    const shared = [...mine].filter((w) => theirs.has(w)).length;
-    return shared / (mine.size + theirs.size - shared) >= SAME_QUESTION;
-  });
+export const isRepeat = (statement: string, accepted: Pick<Accepted, "built">[], exactOnly = false) => accepted.some((a) => sameQuestion(statement, String(a.built.payload.statement), exactOnly));
+
+export function sameQuestion(statement: string, other: string, exactOnly = false) {
+  if (foldText(other) === foldText(statement)) return true;
+  const [mine, theirs] = [words(statement), words(other)];
+  if (exactOnly || digits(mine) !== digits(theirs)) return false;
+  const shared = [...mine].filter((w) => theirs.has(w)).length;
+  return shared / (mine.size + theirs.size - shared) >= SAME_QUESTION;
 }
 
 /** Énoncés déjà retenus, rappelés à l'IA pour qu'elle ne repose pas les mêmes questions. */
