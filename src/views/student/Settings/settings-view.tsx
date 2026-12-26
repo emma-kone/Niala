@@ -20,6 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -108,7 +109,7 @@ function EmailForm({ profile }: { profile: Profile }) {
   return (
     <form onSubmit={submit} className="w-full space-y-2 sm:w-72">
       <Input type="email" required aria-label="Nouvelle adresse e-mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <Input type="password" required aria-label="Mot de passe actuel" placeholder="Mot de passe actuel" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <PasswordInput required aria-label="Mot de passe actuel" placeholder="Mot de passe actuel" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       {problem && <p role="alert" className="text-xs text-destructive">{problem}</p>}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Annuler</Button>
@@ -147,8 +148,8 @@ function PasswordForm({ profile }: { profile: Profile }) {
   if (!open) return <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>Modifier</Button>;
   return (
     <form onSubmit={submit} className="w-full space-y-2 sm:w-72">
-      <Input type="password" required aria-label="Mot de passe actuel" placeholder="Mot de passe actuel" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-      <Input type="password" required minLength={10} aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe (10 caractères minimum)" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+      <PasswordInput required aria-label="Mot de passe actuel" placeholder="Mot de passe actuel" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+      <PasswordInput required minLength={10} aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe (10 caractères minimum)" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
       {problem && <p role="alert" className="text-xs text-destructive">{problem}</p>}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Annuler</Button>

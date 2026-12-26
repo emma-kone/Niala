@@ -8,6 +8,7 @@ import { api, errText } from "@/services/api";
 import { routes } from "@/constants/routes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 const MIN_PASSWORD_LENGTH = 10;
@@ -126,12 +127,12 @@ export function ResetPasswordView() {
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="reset-password">Nouveau mot de passe</Label>
-          <Input id="reset-password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput id="reset-password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} value={password} onChange={(e) => setPassword(e.target.value)} />
           <p className="typo-meta">{MIN_PASSWORD_LENGTH} caractères minimum.</p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="reset-confirm">Confirmez le mot de passe</Label>
-          <Input id="reset-confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          <PasswordInput id="reset-confirm" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </div>
         {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{error}</p>}
         <Button type="submit" className="w-full gap-2 font-semibold" disabled={busy}>

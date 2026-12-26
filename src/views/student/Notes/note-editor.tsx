@@ -44,7 +44,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { NOTE_KIND_LABEL, type NoteDetail } from "./types";
 import { BULLET_STYLES, NoteFormatting, ORDERED_STYLES, currentList, setListStyle, setTextAlign, type ListType, type TextAlign } from "./formatting";
-import { printNoteAsPdf } from "./export-pdf";
+import { printAsPdf } from "@/utils/print-pdf";
 import { confirmAction } from "@/components/notifications";
 
 type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
@@ -269,7 +269,7 @@ function EditorInner({ noteId, subjectId, compact, leading, onOpenLink, onSaved,
           variant="ghost"
           size="icon"
           className="h-8 w-8 shrink-0"
-          onClick={() => editor && printNoteAsPdf(titleRef.current, editor.getHTML())}
+          onClick={() => editor && printAsPdf(titleRef.current, editor.getHTML())}
           aria-label="Télécharger la note en PDF"
           title="Télécharger en PDF (choisir « Enregistrer au format PDF »)"
         >

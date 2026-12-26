@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarPlus, ChevronRight, FileText, Loader2, Play, RotateCcw, Trash2 } from "lucide-react";
 import { api, errText } from "@/services/api";
@@ -13,6 +13,7 @@ import { levelText } from "@/constants/academic";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PdfPanel } from "./pdf-panel";
 import { exercisesBase, fmtPoints, type ExerciseDetail } from "./types";
 import { confirmAction } from "@/components/notifications";
 
@@ -21,6 +22,7 @@ const STATUS = { IN_PROGRESS: "En cours", SUBMITTED: "En correction", GRADED: "C
 export default function ExerciseView({ subjectId, exerciseId }: { subjectId: string | null; exerciseId: string }) {
   const router = useRouter();
   const base = exercisesBase(subjectId);
+  const wantsPdf = useSearchParams().get("pdf") === "1";
   const [ex, setEx] = useState<ExerciseDetail | null>(null);
   const [error, setError] = useState<{ message: string; status?: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -122,6 +124,8 @@ export default function ExerciseView({ subjectId, exerciseId }: { subjectId: str
 
       {ex.notice && <p role="note" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">{ex.notice}</p>}
 
+      {wantsPdf && <PdfPanel exerciseId={exerciseId} highlight />}
+
       <section aria-label="Contenu" className="mt-5 rounded-xl border bg-card p-4">
         <p className="text-sm"><strong>{ex.questions.length}</strong> question(s) · <strong>{fmtPoints(ex.totalPoints)}</strong> points{ex.requested && ex.requested !== ex.questions.length ? ` (${ex.requested} demandées)` : ""}{ex.config.difficulty ? ` · difficulté ${DIFFICULTY_LABEL[ex.config.difficulty as keyof typeof DIFFICULTY_LABEL] ?? ex.config.difficulty}` : ""}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -138,6 +142,8 @@ export default function ExerciseView({ subjectId, exerciseId }: { subjectId: str
         </div>
         {actionError && <p role="alert" className="mt-2 text-sm text-destructive">{actionError}</p>}
       </section>
+
+      {!wantsPdf && <PdfPanel exerciseId={exerciseId} highlight={false} />}
 
       <section aria-label="Historique" className="mt-6">
         <h2 className="typo-h3 mb-2">Tentatives</h2>

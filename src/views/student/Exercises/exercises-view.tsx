@@ -92,7 +92,7 @@ export default function ExercisesView({ subjectId }: { subjectId?: string }) {
         <div className="rounded-xl border border-dashed px-6 py-14 text-center">
           <ClipboardList className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
           <h2 className="typo-h3 mt-3">Aucun exercice</h2>
-          <p className="typo-subtitle mx-auto mt-1 max-w-md">Ouvrez un de vos documents et choisissez « Créer un exercice » : les questions sont fondées uniquement sur ce document, avec le barème et les types que vous choisissez.</p>
+          <p className="typo-subtitle mx-auto mt-1 max-w-md">Ouvrez un de vos documents et choisissez « Créer un exercice » : les questions sont fondées sur ce document, avec le barème et les types que vous choisissez.</p>
         </div>
       )}
       {visible?.length === 0 && items!.length > 0 && <p className="typo-subtitle py-8 text-center">Aucun exercice dans cette catégorie.</p>}

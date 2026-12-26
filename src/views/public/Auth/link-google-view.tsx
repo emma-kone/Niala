@@ -7,7 +7,7 @@ import { NialaLogo } from "@/components/brand/niala-logo";
 import { api } from "@/services/api";
 import { routes } from "@/constants/routes";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 /** Confirmation du mot de passe Niala pour lier Google à un compte existant. */
@@ -51,7 +51,7 @@ export default function LinkGoogleView({ email }: { email: string }) {
             </p>
             <div className="space-y-2">
               <Label htmlFor="link-password">Mot de passe Niala</Label>
-              <Input id="link-password" type="password" autoComplete="current-password" required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••••" />
+              <PasswordInput id="link-password" autoComplete="current-password" required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••••" />
             </div>
             {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{error}</p>}
             <Button type="submit" className="w-full gap-2 font-semibold" disabled={loading || !password}>

@@ -60,7 +60,7 @@ export interface AttemptQuestion {
   payload: Record<string, unknown>;
   answer: unknown;
   result?: QuestionResult | null;
-  sourceRefs?: { quote: string; page: number | null; documentId?: string; documentName?: string; subjectId?: string | null }[];
+  sourceRefs?: { quote: string; page: number | null; documentId?: string; documentName?: string; subjectId?: string | null; url?: string }[];
   concepts?: { id: string; name: string }[];
 }
 

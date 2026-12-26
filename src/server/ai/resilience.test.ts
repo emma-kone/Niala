@@ -1,6 +1,6 @@
 // Fiabilité des appels IA structurés : surcharge du fournisseur, JSON abîmé, réponse coupée. Le fournisseur est simulé
 // au niveau HTTP (fetch) : ce sont bien les reprises, le repli de modèle et la réparation réels qui sont exercés.
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { startTestDb } from "@/server/admin/test-db";
 
@@ -104,5 +104,47 @@ describe("appels IA structurés : tenir malgré les défaillances du fournisseur
     vi.stubGlobal("fetch", vi.fn(async () => (++n === 1 ? answer('{"questions": [{"slot": 1, "statement": "Un"}, {"slot": 2, "st', "MAX_TOKENS") : overloaded())));
     const r = await ask();
     expect(r.data.questions.map((q) => q.slot)).toEqual([1]);
+  });
+});
+
+describe("OpenRouter en premier, Gemini en second", () => {
+  const OK = '{"questions": [{"slot": 1, "statement": "ok"}]}';
+  const isOpenRouter = (url: unknown) => String(url).includes("openrouter.ai");
+  const run = async (openRouter: () => Response) => {
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      calls.push(isOpenRouter(url) ? "openrouter" : modelOf(url));
+      return isOpenRouter(url) ? openRouter() : answer(OK);
+    }));
+    const r = await ask();
+    return { calls, model: r.model };
+  };
+  beforeEach(() => {
+    vi.stubEnv("AI_PROVIDER", "openrouter");
+    vi.stubEnv("OPENROUTER_API_KEY", "cle-de-test");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  it("répond seul quand il fonctionne", async () => {
+    expect(await run(() => Response.json({ model: "glm", choices: [{ message: { content: OK }, finish_reason: "stop" }] }))).toEqual({ calls: ["openrouter"], model: "glm" });
+  });
+  it("réponse hors schéma : la correction est demandée à Gemini", async () => {
+    expect((await run(() => Response.json({ choices: [{ message: { content: '{"autre": 1}' } }] }))).calls).toEqual(["openrouter", "modele-principal"]);
+  });
+  it("modèle retiré (404) : Gemini répond aussitôt, puis OpenRouter est laissé de côté une minute", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const gone = () => Response.json({ error: { message: "No endpoints found", code: 404 } }, { status: 404 });
+    expect((await run(gone)).calls).toEqual(["openrouter", "modele-principal"]);
+    expect((await run(gone)).calls).toEqual(["modele-principal"]);
+    vi.setSystemTime(Date.now() + 61_000);
+    expect((await run(gone)).calls).toEqual(["openrouter", "modele-principal"]);
+  });
+  it("ne reçoit jamais de fichier joint", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 10 * 60_000 });
+    expect(provider.getStructuredChain()[0].name).toBe("openrouter");
+    expect(provider.getStructuredChain(true)[0].name).toBe("gemini");
   });
 });

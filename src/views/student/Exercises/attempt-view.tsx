@@ -502,7 +502,9 @@ function ResultCard({ q, subjectId, exerciseId, documentId, comment, hideStateme
       {q.sourceRefs?.map((s, i) => (
         <p key={i} className="mt-2 border-l-2 border-emerald-500 pl-2 text-xs italic text-muted-foreground">
           « {s.quote} »{" "}
-          {s.documentName && <span className="not-italic">{s.documentName}{s.page ? " · " : ""}</span>}
+          {s.url ? (
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="not-italic text-primary hover:underline">{s.documentName} <ExternalLink className="inline h-3 w-3" aria-hidden /></a>
+          ) : s.documentName && <span className="not-italic">{s.documentName}{s.page ? " · " : ""}</span>}
           {(s.documentId ?? documentId) && s.page && (s.subjectId ?? subjectId) && (
             <Link href={`${routes.subject((s.subjectId ?? subjectId)!)}/documents/${s.documentId ?? documentId}?page=${s.page}`} className="not-italic text-primary hover:underline">
               Relire p. {s.page} <ExternalLink className="inline h-3 w-3" aria-hidden />

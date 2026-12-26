@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect,useMemo,useRef,useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft,CheckCircle2,FileText,FolderOpen,Loader2,ListChecks,Plus,Repeat2,Sparkles,Upload,X,Zap } from "lucide-react";
+import { FileDown, MonitorPlay, ArrowLeft,CheckCircle2,FileText,FolderOpen,Loader2,ListChecks,Plus,Repeat2,Sparkles,Upload,X,Zap } from "lucide-react";
 import { api,errText } from "@/services/api";
 import { routes } from "@/constants/routes";
 import { cn } from "@/utils/cn";
@@ -128,7 +128,7 @@ function SourcesPicker({ subjectId, sources, onChange }: { subjectId: string | n
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="ex-sources" className="font-semibold">Documents <span className="font-normal text-muted-foreground">(facultatif)</span></h2>
-          <p className="typo-meta mt-0.5">Cours, TD, sujet d&apos;examen… Les questions ne s&apos;appuient que sur ces documents ({sources.length} / {MAX_SOURCE_DOCUMENTS}).</p>
+          <p className="typo-meta mt-0.5">Cours, TD, sujet d&apos;examen… Les questions s&apos;appuient d&apos;abord sur ces documents ({sources.length} / {MAX_SOURCE_DOCUMENTS}).</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {subjects.length > 0 && <Popover open={open} onOpenChange={setOpen}>
@@ -205,6 +205,7 @@ export default function CreateExerciseView({ subjectId, documentId, presetConcep
   const [modeChoice, setMode] = useState<ExerciseMode | null>(null);
   const mode = modeChoice ?? settings?.defaultMode ?? "personnalise";
   const [keep, setKeep] = useState(true);
+  const [asPdf, setAsPdf] = useState(false);
   const [setup, setSetup] = useState<{ aiConfigured: boolean; maxQuestions: number } | null>(null);
   const [opts, setOpts] = useState<ExerciseOptions | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
@@ -319,7 +320,7 @@ export default function CreateExerciseView({ subjectId, documentId, presetConcep
                 documentIds: sources.map((s) => s.id),
                 coverage: { mode: effectiveCoverage, ...(effectiveCoverage === "sections" ? { sectionIds: [...sectionIds] } : {}), ...(effectiveCoverage === "concepts" ? { conceptIds: [...conceptIds] } : {}) },
               });
-      router.push(`${exercisesBase(r.subjectId)}/${r.id}`);
+      router.push(`${exercisesBase(r.subjectId)}/${r.id}${asPdf ? "?pdf=1" : ""}`);
     } catch (err) {
       setSubmitError(errText(err, "La génération a échoué."));
       setBusy(false);
@@ -467,8 +468,21 @@ export default function CreateExerciseView({ subjectId, documentId, presetConcep
               </Select>
             </div>
           </div>
-          <p className="typo-meta -mt-2">Maximum {setup.maxQuestions}.{sourceMode === "course" ? " Si les documents manquent de matière, l'exercice contiendra moins de questions." : ""}</p>
+          <p className="typo-meta -mt-2">Maximum {setup.maxQuestions}.{sourceMode === "course" ? " Si le cours ne suffit pas, l'IA complète sur le même thème avec des sources web." : ""}</p>
           </>}
+
+          <fieldset className="space-y-1.5">
+            <legend className="text-sm font-medium">Format</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {([[false, "Dans Niala", "À faire en ligne, corrigé automatiquement.", MonitorPlay], [true, "En PDF", "Un sujet et un corrigé expliqué.", FileDown]] as const).map(([value, title, text, Icon]) => (
+                <label key={title} className={cn("flex cursor-pointer flex-col gap-1 rounded-2xl border p-3 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring", asPdf === value && "border-primary bg-primary/5")}>
+                  <input type="radio" name="format" className="sr-only" checked={asPdf === value} onChange={() => setAsPdf(value)} />
+                  <span className="flex items-center gap-1.5 font-medium"><Icon className="h-3.5 w-3.5" aria-hidden /> {title}</span>
+                  <span className="typo-meta">{text}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-medium">Barème</legend>

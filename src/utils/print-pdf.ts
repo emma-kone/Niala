@@ -1,11 +1,11 @@
-// Export PDF d'une note : la note est mise en page dans un cadre invisible puis confiée à l'impression du
+// Export PDF (notes, sujets et corrigés d'exercices) : le contenu est mis en page dans un cadre invisible puis confié à l'impression du
 // navigateur (« Enregistrer au format PDF »). Le PDF garde du vrai texte, la police de Niala, les tableaux,
 // l'alignement et les styles de liste, sans bibliothèque supplémentaire.
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function printNoteAsPdf(title: string, bodyHtml: string): void {
-  const name = title.trim() || "Note";
+export function printAsPdf(title: string, bodyHtml: string): void {
+  const name = title.trim() || "Document";
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.title = "Export PDF";

@@ -5,6 +5,7 @@ import { Loader2, ShieldCheck } from "lucide-react";
 import { NialaLogo } from "@/components/brand/niala-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/services/api";
 import { createClient } from "@/services/supabase";
@@ -90,7 +91,7 @@ export function AdminLoginView({ initialError }: { initialError?: string | null 
             </div>
             <div className="space-y-2">
               <Label htmlFor="admin-password">Mot de passe</Label>
-              <Input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <PasswordInput id="admin-password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             {error && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>{loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : "Se connecter"}</Button>
