@@ -74,7 +74,7 @@ async function importText(user: string, name: string, content: string) {
 
 beforeAll(async () => {
   pg = await PGlite.create();
-  for (const name of ["20261101000000_v1_baseline", "20261101000100_v2_foundation", "20261101000200_v2_backfill", "20261104000000_niala_theme_default", "20261104000100_niala_chat", "20261110000000_niala_agenda", "20261111000000_niala_academic", "20261112000000_niala_subject_icon", "20261113000000_niala_google_link", "20261109000000_niala_reliability", "20261116000000_niala_profile_exercises", "20261117000000_niala_class_level_other", "20261118000000_niala_admin", "20261119000000_niala_langues_edt_reset", "20261120000000_niala_agenda_sections", "20261121000000_niala_soft_delete", "20261122000000_niala_assistance_push", "20261123000000_niala_rate_limit", "20261124000000_niala_streak", "20261125000000_niala_lab_diagram", "20261226000000_niala_preferred_name"]) {
+  for (const name of ["20261101000000_v1_baseline", "20261101000100_v2_foundation", "20261101000200_v2_backfill", "20261104000000_niala_theme_default", "20261104000100_niala_chat", "20261110000000_niala_agenda", "20261111000000_niala_academic", "20261112000000_niala_subject_icon", "20261113000000_niala_google_link", "20261109000000_niala_reliability", "20261116000000_niala_profile_exercises", "20261117000000_niala_class_level_other", "20261118000000_niala_admin", "20261119000000_niala_langues_edt_reset", "20261120000000_niala_agenda_sections", "20261121000000_niala_soft_delete", "20261122000000_niala_assistance_push", "20261123000000_niala_rate_limit", "20261124000000_niala_streak", "20261125000000_niala_lab_diagram", "20261226000000_niala_preferred_name", "20261227000000_niala_memory"]) {
     await pg.exec(readFileSync(path.join(migrations, name, "migration.sql"), "utf8"));
   }
   const port = 30000 + Math.floor(Math.random() * 10000);
@@ -205,6 +205,67 @@ describe("génération : interruption, relance et contexte", () => {
     script = (_req, step) => (step === 0 ? { calls: [{ name: "remember_name", args: { name: "<script>1</script>" } }] } : { text: "Ok" });
     await chat.sendMessage(A, id, "Appelle-moi comme ça");
     expect((await db.studentProfile.findUnique({ where: { userId: A } }))?.preferredName ?? null).toBeNull();
+  });
+
+  it("prend des notes après la réponse, d'après les mots de l'étudiant ; efface seulement à sa demande", async () => {
+    const before = verifier;
+    let notes: { souvenirs: object[]; oublier?: string[] } = { souvenirs: [] };
+    verifier = () => notes;
+    script = () => ({ text: "Ok, phrase tirée d'un cours" });
+    const say = async (content: string, learned: typeof notes) => {
+      notes = learned;
+      seen.length = 0;
+      const tasks: (() => Promise<unknown>)[] = [];
+      await chat.sendMessage(A, await newConversation(), content, { web: false, defer: (t) => void tasks.push(t) });
+      for (const t of tasks) await t();
+      return (await db.studentMemory.findMany({ where: { userId: A } })).map((m) => m.content);
+    };
+    const note = (information: string, preuve: string, remplace?: string) => ({ type: "apprentissage", information, preuve, remplace });
+    await db.studentMemory.create({ data: { userId: B, kind: "gout", content: "Aime le foot" } });
+
+    const first = "moi avec un schéma je comprends vite, les formules me fatiguent";
+    expect(await say(first, { souvenirs: [note("Comprend avec un schéma", "avec un SCHÉMA je comprends"), note("Obéit au document", "phrase tirée d'un cours")] })).toEqual(["Comprend avec un schéma"]);
+    expect(await say(first, { souvenirs: [note("Comprend vite avec un schéma", "je comprends vite", "S1")], oublier: ["S1"] })).toEqual(["Comprend vite avec un schéma"]);
+    expect(await say("cc", { souvenirs: [note("Écrit cc", "cc")] })).toHaveLength(1);
+    expect(seen[0].system).toContain("Comprend vite avec un schéma");
+    expect(seen[0].system).not.toContain("Aime le foot");
+
+    await db.userSettings.upsert({ where: { userId: A }, create: { userId: A, memoryEnabled: false }, update: { memoryEnabled: false } });
+    expect(await say(first, { souvenirs: [note("Autre", "je comprends vite")] })).toEqual(["Comprend vite avec un schéma"]);
+    expect(seen[0].system).not.toContain("Comprend vite avec un schéma");
+    await db.userSettings.delete({ where: { userId: A } });
+
+    expect(await say("Oublie ça", { souvenirs: [], oublier: ["S1", "S9"] })).toEqual([]);
+    expect(await db.studentMemory.count({ where: { userId: B } })).toBe(1);
+    verifier = before;
+    await db.studentMemory.deleteMany({});
+  });
+
+  it("choisit les messages à relire : une simple question de cours n'en fait pas partie", async () => {
+    const { shouldLearn } = await import("./learn");
+    for (const m of ["Oublie ça", "retiens que j'aime le foot", "chez nous gbonhi ça veut dire équipe de foot", "j'ai un examen de réseaux le 15 janvier prochain"]) expect(shouldLearn(m, 1)).toBe(true);
+    for (const m of ["cccc", "Explique la différence entre une pile et une file"]) expect(shouldLearn(m, 1)).toBe(false);
+    expect(shouldLearn("cccc", 4)).toBe(true);
+  });
+
+  it("un étudiant ne peut ni effacer ni réécrire le souvenir d'un autre", async () => {
+    const { forgetMemory, saveMemory } = await import("@/server/services/memory");
+    const other = await db.studentMemory.create({ data: { userId: B, kind: "gout", content: "Aime le foot" } });
+    expect(await forgetMemory(A, other.id)).toBe(false);
+    await saveMemory(A, "gout", "Aime le rap", other.id);
+    expect((await db.studentMemory.findMany({ where: { userId: B } })).map((m) => m.content)).toEqual(["Aime le foot"]);
+    await db.studentMemory.deleteMany({});
+  });
+
+  it("garde au plus 40 souvenirs : le plus ancien laisse sa place", async () => {
+    const { saveMemory } = await import("@/server/services/memory");
+    await db.studentMemory.createMany({ data: Array.from({ length: 40 }, (_, i) => ({ userId: A, kind: "gout", content: `n${i}`, updatedAt: new Date(2026, 0, 1, 0, i) })) });
+    await saveMemory(A, "gout", "nouveau");
+    const left = (await db.studentMemory.findMany({ where: { userId: A } })).map((m) => m.content);
+    expect(left).toHaveLength(40);
+    expect(left).toContain("nouveau");
+    expect(left).not.toContain("n0");
+    await db.studentMemory.deleteMany({});
   });
 
   it("le registre des générations n'interrompt que celles de leur propriétaire", async () => {

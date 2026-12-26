@@ -156,6 +156,7 @@ describe("compte", () => {
     await db.programRun.create({ data: { userId: u.id, language: "python", code: "1" } });
     await db.studentProfile.update({ where: { userId: u.id }, data: { avatar: "data:image/png;base64,AAAA", preferredName: "Awa" } });
     await db.userNotification.create({ data: { userId: u.id, kind: "ANNOUNCEMENT", title: "Bienvenue" } });
+    await db.studentMemory.create({ data: { userId: u.id, kind: "gout", content: "Aime le foot" } });
     await expect(profile.deleteAccount(u.id, { password: "faux" })).rejects.toMatchObject({ status: 403 });
     await profile.deleteAccount(u.id, { password: PASSWORD });
     const row = await db.user.findUniqueOrThrow({ where: { id: u.id } });
@@ -166,6 +167,7 @@ describe("compte", () => {
     expect(await db.programRun.count({ where: { userId: u.id } })).toBe(1);
     expect(await db.studentProfile.findUniqueOrThrow({ where: { userId: u.id } })).toMatchObject({ category: "TESTER", avatar: null, preferredName: null });
     expect(await db.userNotification.count({ where: { userId: u.id } })).toBe(0);
+    expect(await db.studentMemory.count({ where: { userId: u.id } })).toBe(0);
     // Plus de connexion possible, et l'adresse d'origine est libérée pour une nouvelle inscription.
     await expect(profile.deleteAccount(u.id, { password: PASSWORD })).rejects.toMatchObject({ status: 403 });
     const again = await signup("bye@x.fr", { category: "TESTER" });

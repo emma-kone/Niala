@@ -3,6 +3,8 @@ import { db } from "@/server/core/db";
 /** Préférences exposées au client : jamais le modèle d'IA ni la durée de conservation, qui restent internes. */
 export const USER_SETTINGS_SELECT = {
   emailAnnouncements: true,
+  memoryEnabled: true,
+  teasingEnabled: true,
   theme: true,
   textSize: true,
   exerciseLang: true,

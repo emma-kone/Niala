@@ -233,7 +233,7 @@ ${UNTRUSTED_RULES.replace("Ne produis que le JSON demandé, sans texte autour.",
 }
 
 export async function askDiagramAssistant(userId: string, workspaceId: string, input: z.infer<typeof diagramAssistantSchema>, emit?: (e: DiagramAssistantEvent) => void) {
-  const [w, student] = await Promise.all([db.labWorkspace.findFirst({ where: { id: workspaceId, userId, kind: "DIAGRAM" } }), loadStudentBrief(userId)]);
+  const [w, student] = await Promise.all([db.labWorkspace.findFirst({ where: { id: workspaceId, userId, kind: "DIAGRAM" } }), loadStudentBrief(userId, input.history)]);
   if (!w) throw new ApiHttpError("Espace de travail introuvable.", 404);
   const provider = getProvider();
   if (!provider?.converse) throw new ApiHttpError("L'assistant nécessite le service d'IA Gemini, qui n'est pas configuré.", 503);

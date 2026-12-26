@@ -81,7 +81,7 @@ export async function askLabAssistant(userId: string, workspaceId: string, input
     throw e;
   }
 
-  const [run, student] = await Promise.all([db.labRun.findFirst({ where: { workspaceId, userId }, orderBy: { createdAt: "desc" } }), loadStudentBrief(userId)]);
+  const [run, student] = await Promise.all([db.labRun.findFirst({ where: { workspaceId, userId }, orderBy: { createdAt: "desc" } }), loadStudentBrief(userId, input.history)]);
   const brief = (workspace.brief as unknown as LabBrief | null) ?? null;
   const language = (workspace.files as unknown as LabFile[])[0]?.language ?? (workspace.kind === "SQL" ? "sql" : "python");
   const guided = !!brief?.reference && !brief.revealedAt;

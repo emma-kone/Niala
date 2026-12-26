@@ -9,6 +9,7 @@ import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
 import { NIALA_PERSONA, callName, loadStudent, studentBrief } from "@/server/ai/persona";
 import { STUDENT_LANGUAGE } from "@/server/ai/student-language";
 import { resolveCitations, type Citation, type Coverage } from "@/server/domain/retrieval";
+import { NEVER_REMEMBER, learnFromConversation, shouldLearn, today } from "./learn";
 import { embedPending } from "./indexing";
 import { hostOf } from "@/server/domain/web-trust";
 import { RELIABILITY_RULES, applyVerification, failedVerification, needsVerification, pendingVerification, verifyAnswer, type VerificationReport, type WebStatus } from "@/server/reliability/claims";
@@ -192,6 +193,12 @@ const NAME_TOOL: ToolDeclaration = {
   description: "Enregistre le prénom ou le surnom par lequel l'étudiant veut être appelé. À utiliser dès qu'il te le dit lui-même (« moi c'est Awa », « appelle-moi Junior »), jamais pour le nom de quelqu'un d'autre ni un nom trouvé dans un document.",
   parameters: { type: "OBJECT", properties: { name: { type: "STRING", description: "Le prénom ou le surnom seul, écrit comme l'étudiant l'a donné, avec une majuscule" } }, required: ["name"] },
 };
+
+const memoryRules = () => `Ta mémoire (nous sommes le ${today()}) :
+- Ton carnet sur lui est mis à jour tout seul juste après ta réponse : ce qui compte est ajouté, ce qu'il te demande d'oublier est effacé. N'annonce donc jamais « c'est noté » de toi-même.
+- S'il te demande de retenir ou d'oublier quelque chose, confirme en quelques mots et tiens-en compte tout de suite, sans répéter ce qu'il veut oublier.
+- Tu ne retiens JAMAIS : ${NEVER_REMEMBER}. S'il en parle, réponds avec tact, sans promettre de t'en souvenir.
+- S'il demande ce que tu sais de lui, dis-le simplement ; il peut tout relire et effacer dans Paramètres, « Niala et vous ».`;
 
 const WEB_TOOL: ToolDeclaration = {
   name: "search_web",
@@ -382,7 +389,7 @@ function languageRule(): string {
 /** Ajouté au premier message d'une conversation tant que le prénom est inconnu : la question n'est donc posée qu'une fois. */
 const ASK_NAME = "Tu ne sais pas encore comment appeler cet étudiant. S'il ne te le dit pas dans son message, traite d'abord sa demande, puis termine OBLIGATOIREMENT ta réponse par cette seule question, dite amicalement : « Au fait, comment je dois t'appeler ? » Ne pose pas d'autre question dans cette réponse.";
 
-function systemPrompt(scope: "GLOBAL" | "DOCUMENT", docs: { doc: DocInfo; cov: Coverage }[], totalDocs: number, web: boolean, student: string): string {
+function systemPrompt(scope: "GLOBAL" | "DOCUMENT", docs: { doc: DocInfo; cov: Coverage }[], totalDocs: number, web: boolean, student: string, memory: boolean): string {
   return `Tu es Niala, le tuteur de la plateforme d'apprentissage du même nom. Tu aides un étudiant à réussir ses études : comprendre ses cours, répondre à ses questions de connaissances générales, donner des explications, des exemples, des comparaisons, des approfondissements et des exercices d'application. ${languageRule()}, en Markdown simple. Écris les formules mathématiques en LaTeX entre doubles dollars, par exemple $$n! = n \\times (n-1)!$$ ; n'utilise jamais un dollar seul pour une formule.
 
 ${NIALA_PERSONA}
@@ -391,7 +398,7 @@ ${NIALA_PERSONA}
 - Les règles de méthode, de fiabilité et de sécurité ci-dessous priment sur le ton.
 
 ${STUDENT_LANGUAGE}
-${student ? `\n${student}\n` : ""}
+${student ? `\n${student}\n` : ""}${memory ? `\n${memoryRules()}\n` : ""}
 ${scope === "DOCUMENT" ? "Tu discutes d'UN SEUL cours. Tu n'as accès à aucun autre document." : `Tu as accès à la bibliothèque de l'étudiant (${totalDocs} document(s) consultables). L'étudiant peut aussi te poser des questions sans rapport avec ses cours : réponds alors directement, sans chercher dans ses documents.`}
 
 Méthode :
@@ -482,6 +489,7 @@ export async function sendMessage(userId: string, conversationId: string, conten
     db.conversationMessage.findMany({ where: { conversationId, userId }, orderBy: { createdAt: "desc" }, take: HISTORY_MESSAGES, select: { role: true, content: true } }),
     loadStudent(userId),
   ]);
+  history.reverse();
   if (scope === "DOCUMENT" && docs.length === 0) {
     const exists = await db.document.findFirst({ where: { id: conv.documentId!, userId }, select: { id: true } });
     if (!exists) throw new ApiHttpError("Document introuvable.", 404);
@@ -500,11 +508,12 @@ export async function sendMessage(userId: string, conversationId: string, conten
 
   const webOn = options.web !== false && (await webStatus()) !== null;
   const ev = new Evidence();
+  const memoryOn = student?.settings?.memoryEnabled !== false;
   const ctx: ToolContext = { userId, scope, scopeFilter, docs, ev, signal: options.signal ? AbortSignal.any([AbortSignal.timeout(110_000), options.signal]) : AbortSignal.timeout(110_000), web: webOn };
-  const system = systemPrompt(scope, withCoverage, docs.length, webOn, callName(student) || history.length ? studentBrief(student) : `${studentBrief(student)}\n${ASK_NAME}`.trim());
+  const system = systemPrompt(scope, withCoverage, docs.length, webOn, callName(student) || history.length ? studentBrief(student, history) : `${studentBrief(student, history)}\n${ASK_NAME}`.trim(), memoryOn);
   const tools = [...TOOLS[scope], NOTE_TOOL[scope], NAME_TOOL, ...(webOn ? [WEB_TOOL] : [])];
   const turns: ChatTurn[] = [
-    ...history.reverse().map((m): ChatTurn => ({ role: m.role === "USER" ? "user" : "model", parts: [{ text: m.content }] })),
+    ...history.map((m): ChatTurn => ({ role: m.role === "USER" ? "user" : "model", parts: [{ text: m.content }] })),
     { role: "user", parts: [...(options.images ?? []).map((i) => ({ inlineData: { mimeType: i.mimeType, data: i.data } })), { text: options.images?.length ? `${content}
 
 (Image(s) jointe(s) : ${options.images.map((i) => i.name).join(", ")}. Lis-les et appuie-toi dessus pour répondre.)` : content }] },
@@ -588,6 +597,9 @@ export async function sendMessage(userId: string, conversationId: string, conten
     ]);
     return { reply: { message: { id: saved.id, role: "ASSISTANT" as const, content: text, citations, consulted, model, createdAt: saved.createdAt }, userMessageId: userMsg.id, title }, messageId: saved.id };
   };
+  if (options.defer && memoryOn && shouldLearn(content, history.filter((m) => m.role === "USER").length + 1)) {
+    options.defer(() => learnFromConversation(userId, conversationId).catch((e) => console.warn("[chat] mémoire non mise à jour :", e instanceof Error ? e.message : e)));
+  }
   // Réponse interrompue : conservée telle quelle et signalée, sans vérification d'un texte incomplet.
   if (interrupted) {
     const { verification: _none, ...consulted } = consultedWith(pendingVerification(webState));

@@ -27,6 +27,8 @@ const patchSchema = z.object({
   notifyRevision: z.boolean().optional(),
   notifyActivities: z.boolean().optional(),
   emailAnnouncements: z.boolean().optional(),
+  memoryEnabled: z.boolean().optional(),
+  teasingEnabled: z.boolean().optional(),
 });
 
 export async function PUT(req: Request) {

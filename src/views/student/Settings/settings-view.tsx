@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Bell, BookOpenCheck, Loader2, LogOut, MonitorSmartphone, ShieldCheck, SlidersHorizontal, Trash2, UserRound, XCircle, type LucideIcon } from "lucide-react";
+import { ArrowRight, Bell, BookOpenCheck, Brain, Loader2, LogOut, MonitorSmartphone, ShieldCheck, SlidersHorizontal, Trash2, UserRound, XCircle, type LucideIcon } from "lucide-react";
 import { api, errText } from "@/services/api";
 import { FEATURES } from "@/constants/features";
 import { routes } from "@/constants/routes";
@@ -32,12 +32,14 @@ import { UserAvatar } from "@/components/user-avatar";
 import { startTour } from "@/components/tour/product-tour";
 import { STUDENT_TOUR_ID } from "@/constants/tour-steps";
 import { useSettings, type UserSettings } from "./use-settings";
+import { MemoryList } from "./memory-list";
 import { PushDeviceToggle } from "./push-device-toggle";
 
 const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: "compte", label: "Mon compte", icon: UserRound },
   { id: "preferences", label: "Préférences générales", icon: SlidersHorizontal },
   { id: "apprentissage", label: "Apprentissage", icon: BookOpenCheck },
+  { id: "memoire", label: "Niala et vous", icon: Brain },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "donnees", label: "Confidentialité et données", icon: ShieldCheck },
 ];
@@ -359,6 +361,12 @@ export default function SettingsView() {
                 <Row title="Explications de l'IA" text="Niveau de détail du tuteur, adapté aussi à votre niveau d'études." htmlFor="setting-explanations">
                   <Choice id="setting-explanations" value={settings.explanationLevel} onChange={(v) => void update({ explanationLevel: v })} options={[{ value: "simple", label: "Simples" }, { value: "standard", label: "Standard" }, { value: "detailed", label: "Approfondies" }]} />
                 </Row>
+              </Section>
+
+              <Section id="memoire" title="Niala et vous" text="Ce que Niala retient de vous et le ton qu'il prend.">
+                {toggle("teasingEnabled", "Taquineries", "Niala peut vous lancer une petite pique amicale, par exemple quand vous redemandez plusieurs fois la même explication.")}
+                {toggle("memoryEnabled", "Mémoire", "Niala retient votre façon d'apprendre et de parler, vos objectifs et vos difficultés. Désactivée, rien n'est ajouté ni utilisé ; ce qui est déjà retenu reste ci-dessous.")}
+                <MemoryList />
               </Section>
 
               <Section id="notifications" title="Notifications" text="Messages affichés dans Niala et, si vous l'autorisez, sur votre appareil. Le moment de chaque rappel se choisit dans la tâche.">

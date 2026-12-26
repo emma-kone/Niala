@@ -38,6 +38,7 @@ model User {
   aiLogs          AIUsageLog[]
   pushSubscriptions PushSubscription[]
   activityDays    ActivityDay[]
+  memories        StudentMemory[]
 
   // ── V2 ──
   folders          Folder[]
@@ -97,6 +98,8 @@ model UserSettings {
   notifyProgress   Boolean @default(true)
   notifyRevision   Boolean @default(true)
   notifyActivities Boolean @default(true)
+  memoryEnabled    Boolean @default(true) // Niala retient et utilise des informations sur l'étudiant
+  teasingEnabled   Boolean @default(true) // Niala peut le taquiner gentiment
   emailAnnouncements Boolean @default(true) // recevoir les annonces de l'équipe par e-mail (désinscription en un clic)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1606,6 +1609,20 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+/// Ce que Niala a retenu d'un étudiant (façon d'apprendre, de parler, objectifs…). Visible et effaçable par lui ; effacement définitif.
+model StudentMemory {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String // voir MEMORY_KINDS (server/domain/memory.ts)
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
 }
 
 /// Un jour d'activité de l'étudiant (série de jours consécutifs). Une ligne par jour et par étudiant : la date est celle de

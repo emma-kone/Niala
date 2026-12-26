@@ -152,7 +152,7 @@ export async function askTutor(userId: string, attemptId: string, input: z.infer
   const user = [
     `Langue de la réponse : ${c.language}.`,
     level ? `Niveau d'études de l'étudiant : ${level}.` : "",
-    studentBrief(student),
+    studentBrief(student, [...history].reverse()),
     LEVEL_GUIDE[c.explanationLevel] ?? LEVEL_GUIDE.standard,
     revealed ? OPEN : GUARDED,
     `Demande : ${KIND_GUIDE[input.kind]}`,
