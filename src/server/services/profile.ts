@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { ApiHttpError } from "@/server/core/api-helpers";
 import { hashPassword, verifyPassword } from "@/server/core/auth";
 import { db, dbAll } from "@/server/core/db";
-import { avatarSchema, profileColumns, profileInputSchema } from "@/server/domain/profile";
+import { avatarSchema, preferredNameSchema, profileColumns, profileInputSchema } from "@/server/domain/profile";
 import { getStorage, withPreviewKeys } from "@/server/storage";
 import { MIN_PASSWORD_LENGTH, hasPassword } from "./accounts";
 
@@ -21,6 +21,7 @@ export async function getProfile(userId: string) {
   if (!user) throw new ApiHttpError("Compte introuvable.", 404);
   return {
     name: user.name,
+    preferredName: profile?.preferredName ?? null,
     email: user.email,
     createdAt: user.createdAt,
     avatar: profile?.avatar ?? null,
@@ -35,13 +36,14 @@ export async function getProfile(userId: string) {
 
 export const profileUpdateSchema = z.object({
   name: z.string().trim().min(1, "Indiquez votre nom et prénom.").max(80, "Nom trop long.").optional(),
+  preferredName: preferredNameSchema.optional(),
   avatar: avatarSchema.optional(),
   academic: profileInputSchema.optional(),
 });
 
 export async function updateProfile(userId: string, input: z.infer<typeof profileUpdateSchema>) {
   const columns = input.academic ? profileColumns(input.academic) : {};
-  const data = { ...columns, ...(input.avatar !== undefined ? { avatar: input.avatar } : {}) };
+  const data = { ...columns, ...(input.avatar !== undefined ? { avatar: input.avatar } : {}), ...(input.preferredName !== undefined ? { preferredName: input.preferredName } : {}) };
   await db.$transaction([
     ...(input.name ? [db.user.update({ where: { id: userId }, data: { name: input.name } })] : []),
     ...(Object.keys(data).length ? [db.studentProfile.upsert({ where: { userId }, create: { userId, ...data }, update: data })] : []),
@@ -97,7 +99,7 @@ export const anonymousEmail = (userId: string) => `compte-supprime-${userId}@ano
 
 /**
  * Suppression d'un compte, commune à l'étudiant et à l'administration : le compte est ANONYMISÉ.
- *  - Effacé : nom, adresse e-mail (remplacée), mot de passe, liaison Google, photo de profil, rôle d'administration,
+ *  - Effacé : nom, prénom d'usage, adresse e-mail (remplacée), mot de passe, liaison Google, photo de profil, rôle d'administration,
  *    notifications, liens de réinitialisation ; toutes les sessions sont fermées et la connexion devient impossible.
  *  - Retiré du stockage : fichiers d'origine (cours, emplois du temps importés, pièces jointes des demandes).
  *  - Conservé pour les statistiques : toute l'activité (matières, documents et analyses, exercices et résultats, notions,
@@ -118,7 +120,7 @@ export async function purgeAccount(userId: string) {
       where: { id: userId },
       data: { email: anonymousEmail(userId), name: null, passwordHash: "deleted$", googleSub: null, adminRole: null, accountStatus: DELETED_STATUS, statusReason: "Compte supprimé : identité effacée, activité conservée de façon anonyme pour les statistiques.", statusChangedAt: now, deletedAt: now, sessionVersion: { increment: 1 } },
     });
-    await tx.studentProfile.updateMany({ where: { userId }, data: { avatar: null } });
+    await tx.studentProfile.updateMany({ where: { userId }, data: { avatar: null, preferredName: null } });
     await tx.userNotification.deleteMany({ where: { userId } });
     await tx.passwordResetToken.deleteMany({ where: { userId } });
     // Pièces jointes : la description (nom, type, taille) reste, la référence au fichier disparaît avec lui.

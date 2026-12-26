@@ -27,7 +27,7 @@ describe("pages légales", () => {
 
   it("décrivent les prestataires réellement utilisés", () => {
     const privacy = read("src/views/public/Legal/privacy-view.tsx");
-    for (const provider of ["Supabase", "Vercel", "Google Gemini", "Tavily"]) expect(privacy).toContain(provider);
+    for (const provider of ["Supabase", "Vercel", "Google Gemini", "OpenRouter", "Tavily"]) expect(privacy).toContain(provider);
   });
 
   it("sont accessibles depuis l'écran de connexion", () => {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ApiHttpError } from "@/server/core/api-helpers";
 import { db } from "@/server/core/db";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
+import { NIALA_PERSONA, loadStudentBrief } from "@/server/ai/persona";
 import { AiCallError, AiQuotaError, getProvider, type ChatTurn } from "@/server/ai/provider";
 import { checkQuota } from "@/server/ai/structured";
 import { RELIABILITY_RULES } from "@/server/reliability/claims";
@@ -44,9 +45,12 @@ interface LabOutcome {
 
 export type AssistantEvent = { type: "delta"; text: string };
 
-function systemPrompt(kind: "CODE" | "SQL", language: string, guided: boolean): string {
-  return `Tu es l'assistant IA intégré au ${kind === "SQL" ? "laboratoire SQL de Niala (moteur : SQLite)" : `laboratoire de code de Niala (langage : ${language})`}. Tu aides un étudiant à comprendre, corriger et améliorer ${kind === "SQL" ? "sa requête" : "son code"}. Réponds en français, de façon concise, en Markdown simple.
+function systemPrompt(kind: "CODE" | "SQL", language: string, guided: boolean, student: string): string {
+  return `Tu es Niala, dans le ${kind === "SQL" ? "laboratoire SQL de Niala (moteur : SQLite)" : `laboratoire de code de Niala (langage : ${language})`}. Tu aides un étudiant à comprendre, corriger et améliorer ${kind === "SQL" ? "sa requête" : "son code"}. Réponds en français, de façon concise, en Markdown simple.
 
+${NIALA_PERSONA}
+- Les règles ci-dessous priment sur le ton.
+${student ? `\n${student}\n` : ""}
 ${RELIABILITY_RULES}
 - Appuie-toi sur le code affiché et sur le dernier résultat fourni. Tu n'exécutes rien toi-même : n'affirme jamais qu'un code « fonctionne » sans résultat réel, et invite à lancer l'exécution pour vérifier.
 - Si un comportement dépend d'une version ou d'un moteur, précise-le.
@@ -60,7 +64,7 @@ ${
 ${UNTRUSTED_RULES.replace("Ne produis que le JSON demandé, sans texte autour.", "Réponds uniquement à l'étudiant.")}`;
 }
 
-const GUIDED_FALLBACK = "Je préfère ne pas écrire la solution de cet exercice. Dites-moi quelle ligne vous bloque ou ce que vous attendiez comme résultat, et je vous mets sur la voie. Vous pouvez aussi demander un indice après avoir exécuté votre code.";
+const GUIDED_FALLBACK = "Je préfère ne pas écrire la solution à ta place. Dis-moi quelle ligne te bloque ou quel résultat tu attendais, et je te mets sur la voie. Tu peux aussi demander un indice après avoir exécuté ton code.";
 
 export async function askLabAssistant(userId: string, workspaceId: string, input: z.infer<typeof assistantSchema>, emit?: (e: AssistantEvent) => void) {
   const workspace = await db.labWorkspace.findFirst({ where: { id: workspaceId, userId, kind: { in: ["CODE", "SQL"] } } });
@@ -74,7 +78,7 @@ export async function askLabAssistant(userId: string, workspaceId: string, input
     throw e;
   }
 
-  const run = await db.labRun.findFirst({ where: { workspaceId, userId }, orderBy: { createdAt: "desc" } });
+  const [run, student] = await Promise.all([db.labRun.findFirst({ where: { workspaceId, userId }, orderBy: { createdAt: "desc" } }), loadStudentBrief(userId)]);
   const brief = (workspace.brief as unknown as LabBrief | null) ?? null;
   const language = (workspace.files as unknown as LabFile[])[0]?.language ?? (workspace.kind === "SQL" ? "sql" : "python");
   const guided = !!brief?.reference && !brief.revealedAt;
@@ -100,7 +104,7 @@ export async function askLabAssistant(userId: string, workspaceId: string, input
   ];
 
   const started = Date.now();
-  const system = systemPrompt(workspace.kind === "SQL" ? "SQL" : "CODE", language, guided);
+  const system = systemPrompt(workspace.kind === "SQL" ? "SQL" : "CODE", language, guided, student);
   const log = (model: string, respChars: number, ok: boolean, error?: string) => db.aIUsageLog.create({ data: { userId, op: "lab.assistant@1", model, promptChars: system.length + input.code.length + input.message.length, respChars, ok, error: error?.slice(0, 500) ?? null, durationMs: Date.now() - started } }).catch(() => undefined);
   try {
     // En mode exercice, rien n'est diffusé avant le contrôle : une solution ne doit jamais s'afficher, même un instant.

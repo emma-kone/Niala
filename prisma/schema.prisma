@@ -115,6 +115,7 @@ model StudentProfile {
   levelOther  String? // niveau précisé par l'étudiant quand level = AUTRE
   situation   String?
   usageReason String?
+  preferredName String? // prénom ou surnom choisi par l'étudiant : c'est ainsi que Niala l'appelle
   avatar      String? // photo réduite côté navigateur (data:image/…) ; jamais la photo Google
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

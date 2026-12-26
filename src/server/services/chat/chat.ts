@@ -6,6 +6,7 @@ import { ApiHttpError } from "@/server/core/api-helpers";
 import { AiCallError, getProvider, type ChatPart, type ChatTurn, type ToolDeclaration } from "@/server/ai/provider";
 import { checkQuota } from "@/server/ai/structured";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
+import { NIALA_PERSONA, callName, loadStudent, studentBrief } from "@/server/ai/persona";
 import { resolveCitations, type Citation, type Coverage } from "@/server/domain/retrieval";
 import { embedPending } from "./indexing";
 import { hostOf } from "@/server/domain/web-trust";
@@ -16,6 +17,8 @@ import { saveVerification, type SavedSource } from "@/server/reliability/store";
 import { WebSearchUnavailableError, searchWeb, webStatus, type WebResult } from "@/server/ai/web-search";
 import { documentCoverage, outline, readPart, resolveDocs, searchPassages, type DocInfo, type Hit, type Scope } from "./retrieval";
 import { track } from "@/server/analytics/track";
+import { preferredNameSchema } from "@/server/domain/profile";
+import { updateProfile } from "@/server/services/profile";
 import { addAssistantNote, type AssistantNoteResult } from "@/server/services/notes";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -182,6 +185,13 @@ const NOTE_TOOL: Record<"GLOBAL" | "DOCUMENT", ToolDeclaration> = {
   },
 };
 
+/** Retient le prénom ou le surnom donné par l'étudiant : il est ensuite employé partout, et modifiable dans son profil. */
+const NAME_TOOL: ToolDeclaration = {
+  name: "remember_name",
+  description: "Enregistre le prénom ou le surnom par lequel l'étudiant veut être appelé. À utiliser dès qu'il te le dit lui-même (« moi c'est Awa », « appelle-moi Junior »), jamais pour le nom de quelqu'un d'autre ni un nom trouvé dans un document.",
+  parameters: { type: "OBJECT", properties: { name: { type: "STRING", description: "Le prénom ou le surnom seul, écrit comme l'étudiant l'a donné, avec une majuscule" } }, required: ["name"] },
+};
+
 const WEB_TOOL: ToolDeclaration = {
   name: "search_web",
   description: "Cherche sur le web (documentation officielle, universités, références) pour compléter ou vérifier un cours, ou répondre à une question hors cours. Chaque source est classée « reconnue » ou « à vérifier ».",
@@ -307,6 +317,16 @@ async function runTool(ctx: ToolContext, name: string, args: Record<string, unkn
           return { erreur: e instanceof WebSearchUnavailableError ? "La recherche web est momentanément indisponible. Dis-le à l'étudiant et réponds sans prétendre avoir vérifié sur le web (marque ta réponse « non vérifiée en ligne »)." : "Recherche web en échec." };
         }
       }
+      case "remember_name": {
+        const name = preferredNameSchema.safeParse(args.name);
+        if (!name.success || !name.data) return { erreur: "Ce prénom n'est pas utilisable. Demande à l'étudiant de l'écrire simplement, en lettres." };
+        try {
+          await updateProfile(ctx.userId, { preferredName: name.data });
+          return { resultat: `Prénom enregistré : ${name.data}.`, consigne: "Appelle-le ainsi dans ta réponse, sans parler d'enregistrement, et réponds à sa demande s'il y en a une." };
+        } catch {
+          return { erreur: "Le prénom n'a pas pu être enregistré. Emploie-le quand même dans cette conversation." };
+        }
+      }
       case "add_to_notes": {
         const doc = known(docId);
         if (!doc) return { erreur: "Document inconnu ou non consultable." };
@@ -358,9 +378,17 @@ function languageRule(): string {
   return "Réponds en français, ou dans la langue utilisée par l'étudiant dans son message (sauf demande contraire)";
 }
 
-function systemPrompt(scope: "GLOBAL" | "DOCUMENT", docs: { doc: DocInfo; cov: Coverage }[], totalDocs: number, web: boolean): string {
-  return `Tu es l'assistant pédagogique de Niala, une plateforme d'apprentissage personnelle. Tu aides un étudiant : comprendre ses cours, répondre à ses questions de connaissances générales, donner des explications, des exemples, des comparaisons, des approfondissements et des exercices d'application. ${languageRule()}, de façon structurée et concise, en Markdown simple. Écris les formules mathématiques en LaTeX entre doubles dollars, par exemple $$n! = n \\times (n-1)!$$ ; n'utilise jamais un dollar seul pour une formule.
+/** Ajouté au premier message d'une conversation tant que le prénom est inconnu : la question n'est donc posée qu'une fois. */
+const ASK_NAME = "Tu ne sais pas encore comment appeler cet étudiant. S'il ne te le dit pas dans son message, traite d'abord sa demande, puis termine OBLIGATOIREMENT ta réponse par cette seule question, dite amicalement : « Au fait, comment je dois t'appeler ? » Ne pose pas d'autre question dans cette réponse.";
 
+function systemPrompt(scope: "GLOBAL" | "DOCUMENT", docs: { doc: DocInfo; cov: Coverage }[], totalDocs: number, web: boolean, student: string): string {
+  return `Tu es Niala, le tuteur de la plateforme d'apprentissage du même nom. Tu aides un étudiant à réussir ses études : comprendre ses cours, répondre à ses questions de connaissances générales, donner des explications, des exemples, des comparaisons, des approfondissements et des exercices d'application. ${languageRule()}, en Markdown simple. Écris les formules mathématiques en LaTeX entre doubles dollars, par exemple $$n! = n \\times (n-1)!$$ ; n'utilise jamais un dollar seul pour une formule.
+
+${NIALA_PERSONA}
+- Dès que l'étudiant te dit comment il s'appelle ou comment l'appeler, utilise remember_name.
+- S'il te demande de résoudre un exercice à sa place, commence par la démarche et laisse-lui une étape à essayer ; s'il insiste pour avoir la solution, donne-la en l'expliquant.
+- Les règles de méthode, de fiabilité et de sécurité ci-dessous priment sur le ton.
+${student ? `\n${student}\n` : ""}
 ${scope === "DOCUMENT" ? "Tu discutes d'UN SEUL cours. Tu n'as accès à aucun autre document." : `Tu as accès à la bibliothèque de l'étudiant (${totalDocs} document(s) consultables). L'étudiant peut aussi te poser des questions sans rapport avec ses cours : réponds alors directement, sans chercher dans ses documents.`}
 
 Méthode :
@@ -415,6 +443,7 @@ const TOOL_STATUS: Record<string, string> = {
   get_outline: "Lecture du plan…",
   list_documents: "Consultation de vos documents…",
   add_to_notes: "Ajout à vos notes…",
+  remember_name: "Un instant…",
 };
 
 export interface SendOptions {
@@ -444,10 +473,11 @@ export async function sendMessage(userId: string, conversationId: string, conten
   // Documents choisis un à un (y compris un fichier importé sans matière) : ils priment sur la matière de la conversation.
   const scopeFilter: Scope = scope === "DOCUMENT" ? { documentIds: [conv.documentId!] } : options.documentIds?.length ? { documentIds: options.documentIds } : { subjectId: conv.subjectId };
   // Lectures groupées : chaque aller-retour vers la base coûte environ 0,5 s.
-  const [, docs, history] = await Promise.all([
+  const [, docs, history, student] = await Promise.all([
     checkQuota(userId),
     resolveDocs(userId, scopeFilter),
     db.conversationMessage.findMany({ where: { conversationId, userId }, orderBy: { createdAt: "desc" }, take: HISTORY_MESSAGES, select: { role: true, content: true } }),
+    loadStudent(userId),
   ]);
   if (scope === "DOCUMENT" && docs.length === 0) {
     const exists = await db.document.findFirst({ where: { id: conv.documentId!, userId }, select: { id: true } });
@@ -468,8 +498,8 @@ export async function sendMessage(userId: string, conversationId: string, conten
   const webOn = options.web !== false && (await webStatus()) !== null;
   const ev = new Evidence();
   const ctx: ToolContext = { userId, scope, scopeFilter, docs, ev, signal: options.signal ? AbortSignal.any([AbortSignal.timeout(110_000), options.signal]) : AbortSignal.timeout(110_000), web: webOn };
-  const system = systemPrompt(scope, withCoverage, docs.length, webOn);
-  const tools = [...TOOLS[scope], NOTE_TOOL[scope], ...(webOn ? [WEB_TOOL] : [])];
+  const system = systemPrompt(scope, withCoverage, docs.length, webOn, callName(student) || history.length ? studentBrief(student) : `${studentBrief(student)}\n${ASK_NAME}`.trim());
+  const tools = [...TOOLS[scope], NOTE_TOOL[scope], NAME_TOOL, ...(webOn ? [WEB_TOOL] : [])];
   const turns: ChatTurn[] = [
     ...history.reverse().map((m): ChatTurn => ({ role: m.role === "USER" ? "user" : "model", parts: [{ text: m.content }] })),
     { role: "user", parts: [...(options.images ?? []).map((i) => ({ inlineData: { mimeType: i.mimeType, data: i.data } })), { text: options.images?.length ? `${content}

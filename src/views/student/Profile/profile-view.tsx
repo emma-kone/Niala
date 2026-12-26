@@ -45,6 +45,7 @@ export default function ProfileView() {
   const user = useAppStore((s) => s.user);
   const setAuthenticated = useAppStore((s) => s.setAuthenticated);
   const [name, setName] = useState("");
+  const [preferredName, setPreferredName] = useState("");
   const [academic, setAcademic] = useState<AcademicDraft>(EMPTY_ACADEMIC);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -56,6 +57,7 @@ export default function ProfileView() {
     if (!profile || loaded.current) return;
     loaded.current = true;
     setName(profile.name ?? "");
+    setPreferredName(profile.preferredName ?? "");
     setAcademic(draftOf(profile));
   }, [profile]);
 
@@ -72,9 +74,15 @@ export default function ProfileView() {
     if (!checked.ok) return setProblem(checked.message);
     setSaving(true);
     try {
-      const r = await api.put<{ profile: Profile }>("/api/profile", { name: name.trim(), academic: checked.value });
+      const r = await api.put<{ profile: Profile }>("/api/profile", {
+        name: name.trim(),
+        academic: checked.value,
+        // Envoyé seulement s'il a été modifié ici : Niala a pu l'enregistrer entre-temps dans une conversation.
+        ...(preferredName.trim() !== (profile?.preferredName ?? "") ? { preferredName: preferredName.trim() } : {}),
+      });
       applied(r.profile);
       setAcademic(draftOf(r.profile));
+      setPreferredName(r.profile.preferredName ?? "");
       notify({ title: "Profil enregistré", variant: "success" });
     } catch (err) {
       setProblem(err instanceof Error ? err.message : "Enregistrement impossible.");
@@ -136,6 +144,11 @@ export default function ProfileView() {
         <div className="space-y-2">
           <Label htmlFor="profile-name">Nom et prénom<Required /></Label>
           <Input id="profile-name" required maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="profile-preferred-name">Comment Niala doit vous appeler</Label>
+          <Input id="profile-preferred-name" maxLength={40} autoComplete="given-name" placeholder="Prénom ou surnom" aria-describedby="profile-preferred-name-hint" value={preferredName} onChange={(e) => setPreferredName(e.target.value)} />
+          <p id="profile-preferred-name-hint" className="typo-meta">Facultatif. Vous pouvez aussi le dire à Niala dans une conversation.</p>
         </div>
         <div className="space-y-1">
           <p className="text-sm font-medium">Adresse e-mail</p>

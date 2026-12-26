@@ -74,7 +74,7 @@ async function importText(user: string, name: string, content: string) {
 
 beforeAll(async () => {
   pg = await PGlite.create();
-  for (const name of ["20261101000000_v1_baseline", "20261101000100_v2_foundation", "20261101000200_v2_backfill", "20261104000000_niala_theme_default", "20261104000100_niala_chat", "20261110000000_niala_agenda", "20261111000000_niala_academic", "20261112000000_niala_subject_icon", "20261113000000_niala_google_link", "20261109000000_niala_reliability", "20261116000000_niala_profile_exercises", "20261117000000_niala_class_level_other", "20261118000000_niala_admin", "20261119000000_niala_langues_edt_reset", "20261120000000_niala_agenda_sections", "20261121000000_niala_soft_delete", "20261122000000_niala_assistance_push", "20261123000000_niala_rate_limit", "20261124000000_niala_streak", "20261125000000_niala_lab_diagram"]) {
+  for (const name of ["20261101000000_v1_baseline", "20261101000100_v2_foundation", "20261101000200_v2_backfill", "20261104000000_niala_theme_default", "20261104000100_niala_chat", "20261110000000_niala_agenda", "20261111000000_niala_academic", "20261112000000_niala_subject_icon", "20261113000000_niala_google_link", "20261109000000_niala_reliability", "20261116000000_niala_profile_exercises", "20261117000000_niala_class_level_other", "20261118000000_niala_admin", "20261119000000_niala_langues_edt_reset", "20261120000000_niala_agenda_sections", "20261121000000_niala_soft_delete", "20261122000000_niala_assistance_push", "20261123000000_niala_rate_limit", "20261124000000_niala_streak", "20261125000000_niala_lab_diagram", "20261226000000_niala_preferred_name"]) {
     await pg.exec(readFileSync(path.join(migrations, name, "migration.sql"), "utf8"));
   }
   const port = 30000 + Math.floor(Math.random() * 10000);
@@ -174,9 +174,37 @@ describe("génération : interruption, relance et contexte", () => {
     seen.length = 0;
     await chat.sendMessage(A, id, "Que montre ce schéma ?", { images: [{ name: "schema.png", mimeType: "image/png", data: "iVBORw0KGgo=" }] });
     expect(seen[0].system).toContain("Réponds en français");
+    expect(seen[0].system).toContain("tu tutoies toujours");
     const parts = seen[0].turns[seen[0].turns.length - 1].parts as Record<string, unknown>[];
     expect(parts[0]).toEqual({ inlineData: { mimeType: "image/png", data: "iVBORw0KGgo=" } });
     expect(String(parts[1].text)).toContain("Que montre ce schéma ?");
+  });
+
+  it("demande une seule fois comment appeler l'étudiant, puis retient sa réponse pour toutes les conversations", async () => {
+    const id = await newConversation();
+    script = () => ({ text: "Ok" });
+    seen.length = 0;
+    await chat.sendMessage(A, id, "Salut");
+    await chat.sendMessage(A, id, "Une question");
+    expect(seen[0].system).toContain("comment je dois t'appeler");
+    expect(seen[1].system).not.toContain("comment je dois t'appeler");
+
+    script = (_req, step) => (step === 2 ? { calls: [{ name: "remember_name", args: { name: "Awa" } }] } : { text: "Enchantée Awa !" });
+    await chat.sendMessage(A, id, "Moi c'est Awa");
+    script = () => ({ text: "Ok" });
+    seen.length = 0;
+    await chat.sendMessage(A, await newConversation(), "Salut");
+    expect(seen[0].system).toContain("Prénom : Awa");
+    expect(seen[0].system).not.toContain("comment je dois t'appeler");
+    expect((await db.studentProfile.findUnique({ where: { userId: B } }))?.preferredName ?? null).toBeNull();
+    await db.studentProfile.deleteMany({ where: { userId: A } });
+  });
+
+  it("n'enregistre pas un prénom inutilisable", async () => {
+    const id = await newConversation();
+    script = (_req, step) => (step === 0 ? { calls: [{ name: "remember_name", args: { name: "<script>1</script>" } }] } : { text: "Ok" });
+    await chat.sendMessage(A, id, "Appelle-moi comme ça");
+    expect((await db.studentProfile.findUnique({ where: { userId: A } }))?.preferredName ?? null).toBeNull();
   });
 
   it("le registre des générations n'interrompt que celles de leur propriétaire", async () => {

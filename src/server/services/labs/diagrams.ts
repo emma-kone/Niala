@@ -4,6 +4,7 @@ import { db } from "@/server/core/db";
 import { ApiHttpError } from "@/server/core/api-helpers";
 import { assertFound } from "@/server/core/ownership";
 import { UNTRUSTED_RULES, wrapUntrusted } from "@/server/ai/guard";
+import { NIALA_PERSONA, loadStudentBrief } from "@/server/ai/persona";
 import { AiCallError, AiQuotaError, getProvider, type ChatTurn } from "@/server/ai/provider";
 import { checkQuota } from "@/server/ai/structured";
 import { RELIABILITY_RULES } from "@/server/reliability/claims";
@@ -204,13 +205,16 @@ export const diagramAssistantSchema = z.object({
 
 export type DiagramAssistantEvent = { type: "delta"; text: string };
 
-function systemPrompt(kind: DiagramKind): string {
+function systemPrompt(kind: DiagramKind, student: string): string {
   const notation =
     kind === "mcd"
       ? `Notation MCD (Merise) : entités (type "entity") avec un identifiant (attribut "key": true), associations (type "association", attributs éventuels, jamais d'identifiant propre), pattes (liens de type "mcd") qui relient TOUJOURS une entité ("from") à une association ("to") et portent la cardinalité côté entité dans "cardFrom" : ${MCD_CARDINALITIES.join(", ")}.`
       : `Notation UML (diagramme de classes) : classes (type "class", "attributes" avec "visibility" + - # ~ et "type", "methods" en texte libre, "stereotype" éventuel comme abstract ou interface), liens de type association, inheritance (de la classe fille "from" vers la classe mère "to"), composition et aggregation (du composant "from" vers le tout "to"), dependency ; multiplicités "cardFrom" et "cardTo" parmi ${UML_MULTIPLICITIES.join(", ")} ; "label" pour le nom du rôle ou de l'association.`;
-  return `Tu es l'assistant IA intégré au laboratoire de diagrammes de Niala (${DIAGRAM_KINDS[kind]}). Tu vois le diagramme que l'étudiant a sous les yeux, les éléments qu'il a sélectionnés et le sujet de l'exercice. Tu l'aides à le construire, à le comprendre et à le corriger. Réponds en français, en vouvoyant l'étudiant, de façon concise, en Markdown simple.
+  return `Tu es Niala, dans le laboratoire de diagrammes (${DIAGRAM_KINDS[kind]}). Tu vois le diagramme que l'étudiant a sous les yeux, les éléments qu'il a sélectionnés et le sujet de l'exercice. Tu l'aides à le construire, à le comprendre et à le corriger. Réponds en français, de façon concise, en Markdown simple.
 
+${NIALA_PERSONA}
+- Les règles ci-dessous priment sur le ton.
+${student ? `\n${student}\n` : ""}
 ${RELIABILITY_RULES}
 - Appuie-toi sur le diagramme et le sujet fournis. Cite les éléments par leur nom. Si le sujet est ambigu, dis-le et propose une hypothèse explicite.
 - Explique tes choix de modélisation (pourquoi telle cardinalité, pourquoi une association plutôt qu'un attribut…) : l'étudiant doit apprendre, pas seulement recopier.
@@ -226,7 +230,7 @@ ${UNTRUSTED_RULES.replace("Ne produis que le JSON demandé, sans texte autour.",
 }
 
 export async function askDiagramAssistant(userId: string, workspaceId: string, input: z.infer<typeof diagramAssistantSchema>, emit?: (e: DiagramAssistantEvent) => void) {
-  const w = await db.labWorkspace.findFirst({ where: { id: workspaceId, userId, kind: "DIAGRAM" } });
+  const [w, student] = await Promise.all([db.labWorkspace.findFirst({ where: { id: workspaceId, userId, kind: "DIAGRAM" } }), loadStudentBrief(userId)]);
   if (!w) throw new ApiHttpError("Espace de travail introuvable.", 404);
   const provider = getProvider();
   if (!provider?.converse) throw new ApiHttpError("L'assistant nécessite le service d'IA Gemini, qui n'est pas configuré.", 503);
@@ -256,7 +260,7 @@ export async function askDiagramAssistant(userId: string, workspaceId: string, i
   ];
 
   const started = Date.now();
-  const system = systemPrompt(diagram.kind);
+  const system = systemPrompt(diagram.kind, student);
   const log = (model: string, respChars: number, ok: boolean, error?: string) => db.aIUsageLog.create({ data: { userId, op: "lab.diagram@1", model, promptChars: system.length + input.message.length, respChars, ok, error: error?.slice(0, 500) ?? null, durationMs: Date.now() - started } }).catch(() => undefined);
   try {
     // Le bloc JSON de proposition n'est pas diffusé : l'étudiant voit l'explication, puis un bouton « Appliquer ».
@@ -291,7 +295,7 @@ export async function askDiagramAssistant(userId: string, workspaceId: string, i
     if (!res.text.trim()) throw new AiCallError("Réponse vide.");
     await log(res.model, res.text.length, true);
     const out = extractProposal(res.text, diagram);
-    return { text: out.invalid ? `${out.text}\n\n_La proposition de diagramme reçue était invalide : redemandez-la si besoin._` : out.text, proposal: out.proposal };
+    return { text: out.invalid ? `${out.text}\n\n_La proposition de diagramme reçue était invalide : redemande-la si besoin._` : out.text, proposal: out.proposal };
   } catch (e) {
     const message = e instanceof Error ? e.message : "Erreur inconnue";
     console.warn(`[lab.diagram] ${message}`);
